@@ -11,11 +11,11 @@ if [ "$(uname -s)" != Linux ]; then
 	exit 1
 fi
 
-java_home="/usr/lib/jvm/java-21-openjdk-$(dpkg --print-architecture)"
+java_home="/usr/lib/jvm/java-17-openjdk-$(dpkg --print-architecture)"
 { command -v curl && command -v unzip && command -v zip && command -v git && command -v cc && command -v make && [ -x "$java_home/bin/javac" ]; } >/dev/null 2>&1 || {
 	export DEBIAN_FRONTEND=noninteractive
 	apt-get update -y
-	apt-get install -y --no-install-recommends ca-certificates curl unzip zip git gcc libc6-dev make openjdk-21-jdk-headless
+	apt-get install -y --no-install-recommends ca-certificates curl unzip zip git gcc libc6-dev make openjdk-17-jdk-headless
 }
 
 sdkmanager="$sdk/cmdline-tools/19.0/bin/sdkmanager"

@@ -2,7 +2,7 @@
 set -euo pipefail
 export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 
-readonly java_major=21
+readonly java_minimum=17
 readonly root=/tmp/native-note-android
 readonly gradle_home=/tmp/native-note-android-gradle
 readonly android_jar_sha256=d827b4304f0144ad6332f7a236ccf0659f6bd845f5ba739db475d9e822272c85
@@ -14,7 +14,7 @@ readonly repo
 commit=$(git -C "$repo" rev-parse --verify "${1:-HEAD}^{commit}")
 epoch=$(git -C "$repo" log -1 --no-show-signature --format=%ct "$commit")
 readonly commit epoch
-: "${JAVA_HOME:?set JAVA_HOME to a JDK $java_major}"
+: "${JAVA_HOME:?set JAVA_HOME to a JDK $java_minimum or newer, which launches Gradle}"
 : "${ANDROID_HOME:?set ANDROID_HOME to the Android SDK}"
 
 hermetic() {
@@ -28,8 +28,8 @@ sha256() {
 
 found=$(hermetic "$JAVA_HOME/bin/java" -XshowSettings:properties -version 2>&1 | awk -F' = ' '/java.specification.version/ { print $2 }' || true)
 readonly found
-if [ "$found" != "$java_major" ]; then
-	echo "JDK $java_major is required, $JAVA_HOME has ${found:-none}" >&2
+if ! [[ "$found" =~ ^[0-9]+$ ]] || [ "$found" -lt "$java_minimum" ]; then
+	echo "JDK $java_minimum or newer is required to launch Gradle, $JAVA_HOME has ${found:-none}" >&2
 	exit 1
 fi
 
@@ -75,5 +75,5 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
 	build
 	echo "$commit" > "$root/commit"
 	(cd "$root/out" && sha256 -- *)
-	echo "built $commit with JDK $found into $root/out"
+	echo "built $commit on the Gradle daemon JDK $(sed -n 's/^toolchainVersion=//p' "$root/src/clients/android/gradle/gradle-daemon-jvm.properties"), launched by JDK $found, into $root/out"
 fi

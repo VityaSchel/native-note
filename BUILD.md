@@ -82,7 +82,7 @@ curl -fsSLO "https://git.hloth.dev/hloth/native-note/releases/download/v0.1.1/na
 
 ## Android app
 
-- **Canonical builder:** Linux x86_64, Debian trixie with OpenJDK 21
+- **Canonical builder:** Linux x86_64 Debian; Gradle runs the build on the Temurin 25.0.3+9 that `clients/android/gradle/gradle-daemon-jvm.properties` names, launched by any JDK 17 or newer
 - **Official releases:** built by [release.yml](.forgejo/workflows/release.yml) at two cloud providers and offered for download only when both builds match, then rebuilt on macOS arm64 by [release-sign.sh](.forgejo/scripts/release-sign.sh), which signs the APK with the release key through [android-sign.sh](.forgejo/scripts/android-sign.sh); F-Droid rebuilds each release and publishes that signed APK only when its own build matches
 - **Not reproducible:** the signature. Google Play installs APKs that Google cuts from the AAB and signs with its own key, so only the APK on the release page and on F-Droid can be checked
 
@@ -94,7 +94,7 @@ curl -fsSLO "https://git.hloth.dev/hloth/native-note/releases/download/v0.1.1/na
 
 | Component                                                    | Where it's pinned                                                                              |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| JDK major version                                            | `java_major` in `android-build.sh`                                                             |
+| JDK that runs the build                                      | `clients/android/gradle/gradle-daemon-jvm.properties`, which Gradle downloads                  |
 | Gradle                                                       | `clients/android/gradle/wrapper/gradle-wrapper.properties`, with its SHA-256                   |
 | AGP, Kotlin, Compose and every other artifact Gradle fetches | the build files, each artifact's SHA-256 in `clients/android/gradle/verification-metadata.xml` |
 | SDK platform, build-tools, NDK and CMake                     | `install-android-sdk.sh`; the platform's `android.jar` by SHA-256 in `android-build.sh`        |
@@ -106,7 +106,7 @@ curl -fsSLO "https://git.hloth.dev/hloth/native-note/releases/download/v0.1.1/na
 [android-build.sh](.forgejo/scripts/android-build.sh) exports the commit with `git archive` to a fixed path and builds under `env -i`, with its own Gradle home, strict dependency verification and the commit's time. [android-verify.sh](.forgejo/scripts/android-verify.sh) grafts the published APK's signature onto that build and requires the result to match the published APK byte for byte, with a valid signature by the pinned release certificate.
 
 ```sh
-# 1. Build into /tmp/native-note-android/out, with JDK 21 in JAVA_HOME and the pinned SDK in ANDROID_HOME (install-android-sdk.sh installs it on Debian or Ubuntu)
+# 1. Build into /tmp/native-note-android/out, with JDK 17 or newer in JAVA_HOME to launch Gradle and the pinned SDK in ANDROID_HOME (install-android-sdk.sh installs both on Debian or Ubuntu)
 .forgejo/scripts/android-build.sh
 
 # 2. Fetch the published APK

@@ -79,7 +79,7 @@ The package's sync tests build and run the server. Hosted coverage needs `ENABLE
 
 ### Android client
 
-JDK 21 and the Android SDK with platform 37.1 revision 1, build-tools 36.0.0, NDK r30 (`30.0.16248370`) and CMake 4.1.2, with `ANDROID_HOME` set to it, a C compiler and `make` for SQLCipher's amalgamation, and the native submodules (`git submodule update --init clients/android/argon2 clients/android/libtomcrypt clients/macos/native-note-kit/sqlcipher`); on Debian or Ubuntu, as root, `.forgejo/scripts/install-android-sdk.sh <sdk directory>` installs them. Instrumented tests run on a headless emulator of the `google_atd` API 36 image, or a phone, under the application ID `dev.hloth.nativenote.debug`.
+A JDK 17 or newer to launch Gradle, which downloads the Temurin 25 that builds, and the Android SDK with platform 37.1 revision 1, build-tools 36.0.0, NDK r30 (`30.0.16248370`) and CMake 4.1.2, with `ANDROID_HOME` set to it, a C compiler and `make` for SQLCipher's amalgamation, and the native submodules (`git submodule update --init clients/android/argon2 clients/android/libtomcrypt clients/macos/native-note-kit/sqlcipher`); on Debian or Ubuntu, as root, `.forgejo/scripts/install-android-sdk.sh <sdk directory>` installs them. Instrumented tests run on a headless emulator of the `google_atd` API 36 image, or a phone, under the application ID `dev.hloth.nativenote.debug`.
 
 ```sh
 cd clients/android

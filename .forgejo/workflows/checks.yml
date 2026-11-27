@@ -255,7 +255,7 @@ jobs:
       WORKSPACE: /opt/native-note-android
       ANDROID_HOME: /opt/android-sdk
       GRADLE_USER_HOME: /opt/gradle
-      JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
     steps:
       - name: Verify CI environment
         run: |

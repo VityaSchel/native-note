@@ -115,8 +115,8 @@ Turning it on takes one touch: encrypt `localDbKey`, store the blob, read it bac
 
 ## Release
 
-- **Canonical builder:** Linux x86_64, Debian trixie with OpenJDK 21, at both CI providers; macOS arm64 reproduces
-- Built from `git archive` under `env -i` and its own Gradle home, with JDK 21, platform 37.1 checked by its `android.jar` SHA-256, and NDK r30
+- **Canonical builder:** Linux x86_64 Debian, at both CI providers; macOS arm64 reproduces. Gradle runs the build on the Temurin 25.0.3+9 that `gradle/gradle-daemon-jvm.properties` names and downloads by version; the JDK in `JAVA_HOME` only launches Gradle, so any JDK 17 or newer works (Debian 12's OpenJDK 17 in CI)
+- Built from `git archive` under `env -i` and its own Gradle home, on that Temurin 25, platform 37.1 checked by its `android.jar` SHA-256, and NDK r30
 - R8 with `-dontobfuscate`, no resource shrinking, `vcsInfo` and `dependenciesInfo` off; native code built with prefix maps, no build ID and no `.comment`
 - The AAB leaves out R8's mapping and the native debug symbols, whose order depends on the build host
 - ABIs: `arm64-v8a`, `armeabi-v7a`, `x86_64`

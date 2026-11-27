@@ -157,7 +157,7 @@ jobs:
     env:
       WORKSPACE: /opt/native-note-android-release
       ANDROID_HOME: /opt/android-sdk
-      JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
     defaults:
       run:
         shell: >-
@@ -189,7 +189,7 @@ jobs:
       - name: Install system packages
         run: |
           missing=()
-          [ -x "$JAVA_HOME/bin/java" ] || missing+=(openjdk-21-jdk-headless)
+          [ -x "$JAVA_HOME/bin/java" ] || missing+=(openjdk-17-jdk-headless)
           command -v cc >/dev/null 2>&1 || missing+=(gcc libc6-dev)
           command -v make >/dev/null 2>&1 || missing+=(make)
           command -v zip >/dev/null 2>&1 || missing+=(zip)
@@ -223,7 +223,7 @@ jobs:
     env:
       WORKSPACE: /opt/native-note-android-release
       ANDROID_HOME: /opt/android-sdk
-      JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
     defaults:
       run:
         shell: >-
@@ -255,7 +255,7 @@ jobs:
       - name: Install system packages
         run: |
           missing=()
-          [ -x "$JAVA_HOME/bin/java" ] || missing+=(openjdk-21-jdk-headless)
+          [ -x "$JAVA_HOME/bin/java" ] || missing+=(openjdk-17-jdk-headless)
           command -v cc >/dev/null 2>&1 || missing+=(gcc libc6-dev)
           command -v make >/dev/null 2>&1 || missing+=(make)
           command -v zip >/dev/null 2>&1 || missing+=(zip)
