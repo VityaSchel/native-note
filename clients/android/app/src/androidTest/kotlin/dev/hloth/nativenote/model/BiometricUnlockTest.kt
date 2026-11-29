@@ -10,6 +10,7 @@ import dev.hloth.nativenote.support.await
 import dev.hloth.nativenote.support.onMain
 import dev.hloth.nativenote.unlock.LibraryFiles
 import dev.hloth.nativenote.unlock.UnlockKeys
+import kotlin.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -50,6 +51,7 @@ class BiometricUnlockTest {
 		runBlocking { withContext(Dispatchers.Main) { enableBiometricUnlock(password, authenticate).await() } }
 
 	private fun AppModel.leaveAndReturn() {
+		await { changeLockDelay(Duration.ZERO) }
 		onMain { appStopped() }
 		await { lock() }
 		vault.touched = false

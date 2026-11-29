@@ -12,6 +12,7 @@ import java.util.TimeZone
 class LibraryFiles(val directory: File) {
 	val database = File(directory, "notes.db")
 	val record = UnlockRecordFile.inDirectory(directory)
+	private val lockDelay = File(directory, LOCK_DELAY)
 
 	val holdsDatabase get() = database.length() > 0
 
@@ -28,8 +29,17 @@ class LibraryFiles(val directory: File) {
 		}
 	}
 
+	fun lockDelaySeconds(): Long? = if (lockDelay.exists()) runCatching { lockDelay.readText().trim().toLong() }.getOrDefault(-1) else null
+
+	fun storeLockDelaySeconds(seconds: Long) {
+		val written = File(directory, "$LOCK_DELAY.tmp")
+		written.writeText(seconds.toString())
+		if (!written.renameTo(lockDelay)) throw IOException("cannot replace $LOCK_DELAY")
+	}
+
 	fun erase(): List<String> {
 		val failed = mutableListOf<String>()
+		if (lockDelay.exists() && !lockDelay.delete()) failed += LOCK_DELAY
 		runCatching(MachineKey::deleteAll).onFailure { failed += "machine key" }
 		runCatching(record::delete).onFailure { failed += UnlockRecordFile.NAME }
 		val databases = listOf("", "-wal", "-shm").map { File(database.path + it) } +
@@ -49,5 +59,6 @@ class LibraryFiles(val directory: File) {
 
 	companion object {
 		const val SET_ASIDE_PREFIX = "notes-set-aside-"
+		const val LOCK_DELAY = "lock-delay"
 	}
 }

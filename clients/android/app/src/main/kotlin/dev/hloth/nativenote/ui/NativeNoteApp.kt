@@ -139,6 +139,8 @@ private fun Library(model: AppModel, pickers: LibraryPickers) {
 						biometricUnlock = model.isBiometricUnlockOn.takeIf { it || model.canUseBiometrics },
 						onEnableBiometrics = { model.enableBiometricUnlock(it, prompt).await() },
 						onDisableBiometrics = { model.disableBiometricUnlock().await() },
+						lockDelay = model.lockDelay,
+						onLockDelay = { model.changeLockDelay(it) },
 						exchange = { LibraryExchange(model, pickers) },
 						sync = {
 							SyncSettingsSection(model, onSetUp = {

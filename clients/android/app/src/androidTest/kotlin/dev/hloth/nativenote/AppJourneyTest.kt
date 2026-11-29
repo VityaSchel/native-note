@@ -75,6 +75,12 @@ class AppJourneyTest {
 			compose.onNodeWithContentDescription(text(R.string.settings)).assertIsDisplayed()
 
 			scenario.moveToState(Lifecycle.State.CREATED)
+			assertEquals(AppModel.Phase.Unlocked, model.phase)
+			scenario.moveToState(Lifecycle.State.RESUMED)
+			compose.onNodeWithContentDescription(text(R.string.settings)).assertIsDisplayed()
+
+			scenario.moveToState(Lifecycle.State.CREATED)
+			InstrumentationRegistry.getInstrumentation().runOnMainSync { model.screenTurnedOff() }
 			assertEquals(AppModel.Phase.Locked, model.phase)
 			scenario.moveToState(Lifecycle.State.RESUMED)
 			node(R.string.unlock).assertIsDisplayed()

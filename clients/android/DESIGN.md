@@ -33,8 +33,9 @@ No Google Play services, Firebase, crash reporter, analytics, dependency-injecti
 - Recovery-word fields set `ContentDataType.None`, which keeps autofill services out; `importantForAutofill` on the Compose view does not. Passwords and the API key keep Compose's tags, so they can be filled, but typing in them cancels the autofill session, so no service offers to save them
 - English only, every string in `strings.xml`; the libraries' translations are left out
 - Share to Native Note (`ACTION_SEND`, `text/plain`) and a New Note launcher shortcut unlock first; shared text stays in memory only
-- Help opens the getting-started guide in the browser, from Settings only: leaving the app locks it, and a lock ends onboarding and sync setup, so neither links out
+- Help opens the getting-started guide in the browser, from Settings only: leaving the app can lock it, and a lock ends onboarding and sync setup, so neither links out
 - The editor's Undo and Redo use the text field's own history
+- Auto-lock locks immediately on leaving, after 1 minute (the default) or after 5 minutes; turning the screen off always locks at once, and there is no Never. The delay runs on `elapsedRealtime`, so deep sleep counts; a timer locks while away and `onStart` checks again before anything shows. It is stored in `noBackupFilesDir/lock-delay` once changed and erased with the library; no file means the default, any other value means immediately
 - Password fields, the editor, the search field, the API key and the recovery words keep their text in `remember`, never in saveable state: a stopped activity's saved state goes to the system process. `configChanges` keeps the activity through every change Compose applies itself, so a rotation or a new font size loses none of it
 - The pane scaffold's navigator moves its panes only when navigated, so the list screen re-applies its value when the window changes
 - An edit carries the `v` of the note the editor shows, not of the row now in the list, so a key handled after a pull lands on a copy; a note left during a commit is flushed when the commit ends. A pulled text clears the editor's undo history, as on macOS, so undo never restores the text from before it
@@ -52,7 +53,7 @@ No Google Play services, Firebase, crash reporter, analytics, dependency-injecti
 
 | clients/DESIGN.md                                | Android                                                                                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| Lock on sleep, screen lock or session switch     | Lock when the activity stops: leaving the app, screen off and user switch. The app's own export and import picker is exempt |
+| Lock on sleep, screen lock or session switch     | Screen off locks at once; leaving the app or switching user locks after the Auto-lock delay. The app's own export and import picker is exempt from leaving       |
 | Sync when the app stops being active             | None: the lock cancels it, and edits push on the next unlock                                                             |
 | Closing the window keeps the library unlocked    | Not applicable                                                                                                           |
 | Quit with an unsaved edit asks first             | Not applicable: stopping saves at once, then locks                                                                       |

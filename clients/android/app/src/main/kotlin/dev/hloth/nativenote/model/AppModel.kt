@@ -1,5 +1,6 @@
 package dev.hloth.nativenote.model
 
+import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,9 @@ import dev.hloth.nativenote.unlock.UnlockParameters
 import dev.hloth.nativenote.unlock.UnlockRecord
 import java.util.UUID
 import java.util.concurrent.Executors
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Deferred
@@ -38,6 +42,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -48,6 +53,7 @@ class AppModel(
 	private val makeParameters: () -> UnlockParameters,
 	private val calibrate: () -> Argon2.Parameters = { Argon2Calibration.calibrateMemory() },
 	private val clock: () -> Long = System::currentTimeMillis,
+	private val elapsed: () -> Long = SystemClock::elapsedRealtime,
 	private val searchNotes: (NoteStore, String) -> List<Note> = { store, text -> store.search(text) },
 	private val biometricVault: BiometricVault,
 	private val biometricsAvailable: () -> Boolean,
@@ -159,6 +165,8 @@ class AppModel(
 	private var passwordChange: Deferred<Failure?>? = null
 	private var locking: Job? = null
 	private var promptOnReturn = true
+	private var leftAt: Long? = null
+	private var leaving: Job? = null
 	private var pickerOpen = false
 	private var pendingExport: PendingExport? = null
 	private val failingSaves = LinkedHashMap<UUID, FailingSave>()
@@ -176,8 +184,12 @@ class AppModel(
 		return if (found.isEmpty()) emptyList() else listOf(NoteGroup(results, found))
 	}
 
+	var lockDelay by mutableStateOf(DEFAULT_LOCK_DELAY)
+		private set
+
 	fun start(): Job = scope.launch {
 		val holdsRecord = withContext(worker) { runCatching { files.record.read() != null }.getOrDefault(true) }
+		lockDelay = withContext(worker) { files.lockDelaySeconds() }?.seconds.let { stored -> if (stored == null) DEFAULT_LOCK_DELAY else stored.takeIf { it in LOCK_DELAYS } ?: Duration.ZERO }
 		phase = if (holdsRecord) Phase.Locked else Phase.NeedsSetup
 	}
 
@@ -216,7 +228,18 @@ class AppModel(
 		return Failure.Unexpected(reason, cause?.toString())
 	}
 
+	fun changeLockDelay(delay: Duration): Job {
+		lockDelay = delay
+		return scope.launch { withContext(worker) { runCatching { files.storeLockDelaySeconds(delay.inWholeSeconds) } } }
+	}
+
 	fun appStarted(): Job {
+		leftAt?.let { left ->
+			leaving?.cancel()
+			leaving = null
+			leftAt = null
+			if (elapsed() - left >= lockDelay.inWholeMilliseconds) lockAway()
+		}
 		val prompt = promptOnReturn
 		promptOnReturn = false
 		return scope.launch { refreshBiometrics(prompt) }
@@ -307,10 +330,19 @@ class AppModel(
 
 	fun appStopped() {
 		if (pickerOpen) return
-		screenTurnedOff()
+		if (lockDelay == Duration.ZERO || phase != Phase.Unlocked) return lockAway()
+		val left = leftAt ?: elapsed().also { leftAt = it }
+		leaving?.cancel()
+		leaving = scope.launch {
+			delay(lockDelay.inWholeMilliseconds - (elapsed() - left))
+			leaving = null
+			lockAway()
+		}
 	}
 
-	fun screenTurnedOff() {
+	fun screenTurnedOff() = lockAway()
+
+	private fun lockAway() {
 		pendingNote = null
 		awayEvents++
 		if (phase == Phase.Unlocked) lock()
@@ -418,6 +450,9 @@ class AppModel(
 	}
 
 	fun lock(): Job {
+		leaving?.cancel()
+		leaving = null
+		leftAt = null
 		val closing = store
 		val changing = passwordChange
 		changing?.cancel()
@@ -835,6 +870,9 @@ class AppModel(
 	}
 
 	companion object {
+		val LOCK_DELAYS = listOf(Duration.ZERO, 1.minutes, 5.minutes)
+		val DEFAULT_LOCK_DELAY = 1.minutes
+
 		private const val IMPORT_MEMORY_FACTOR = 4
 
 		private fun newer(held: Note?, other: Note) = if (held != null && held.dirty && held.updatedAt > other.updatedAt) held else other

@@ -17,6 +17,10 @@ import dev.hloth.nativenote.unlock.UnlockRecordFile
 import java.security.KeyStore
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -103,14 +107,79 @@ class AppModelTest {
 	}
 
 	@Test
-	fun leavingTheAppLocksAnUnlockedLibrary() {
+	fun leavingTheAppLocksAnUnlockedLibraryAtOnceWhenSetToImmediately() {
 		val model = setUpLibrary()
+		model.await { changeLockDelay(Duration.ZERO) }
 
 		onMain { model.appStopped() }
 		model.await { lock() }
 
 		assertEquals(AppModel.Phase.Locked, model.phase)
-		assertEquals(listOf("notes.db", UnlockRecordFile.NAME), libraryFiles())
+		assertEquals(listOf(LibraryFiles.LOCK_DELAY, "notes.db", UnlockRecordFile.NAME), libraryFiles())
+	}
+
+	@Test
+	fun aLockDelayKeepsTheLibraryOpenWhileAwayAndLocksWhenItRunsOut() {
+		val model = setUpLibrary()
+		assertEquals(1.minutes, model.lockDelay)
+		model.await { changeLockDelay(300.milliseconds) }
+
+		onMain { model.appStopped() }
+		assertEquals(AppModel.Phase.Unlocked, model.phase)
+
+		val deadline = System.nanoTime() + 5_000_000_000
+		while (onMain { model.phase } == AppModel.Phase.Unlocked && System.nanoTime() < deadline) Thread.sleep(20)
+		assertEquals(AppModel.Phase.Locked, model.phase)
+	}
+
+	@Test
+	fun comingBackInTimeKeepsTheLibraryOpenAndTimeAsleepStillCounts() {
+		var now = 0L
+		val model = setUpLibrary(appModel(folder.root, elapsed = { now }))
+
+		onMain { model.appStopped() }
+		now += 50.seconds.inWholeMilliseconds
+		model.await { appStarted() }
+		assertEquals(AppModel.Phase.Unlocked, model.phase)
+
+		onMain { model.appStopped() }
+		now += 1.minutes.inWholeMilliseconds
+		model.await { appStarted() }
+		assertEquals(AppModel.Phase.Locked, model.phase)
+	}
+
+	@Test
+	fun turningTheScreenOffLocksAtOnceWhateverTheDelay() {
+		val model = setUpLibrary()
+		model.await { changeLockDelay(5.minutes) }
+
+		onMain { model.appStopped() }
+		assertEquals(AppModel.Phase.Unlocked, model.phase)
+		onMain { model.screenTurnedOff() }
+
+		assertEquals(AppModel.Phase.Locked, model.phase)
+	}
+
+	@Test
+	fun theLockDelayIsKeptForTheNextLaunchUntilErased() {
+		val model = setUpLibrary()
+		model.await { changeLockDelay(Duration.ZERO) }
+
+		val relaunched = appModel(folder.root)
+		relaunched.await { start() }
+		assertEquals(Duration.ZERO, relaunched.lockDelay)
+		relaunched.await { changeLockDelay(5.minutes) }
+
+		folder.root.resolve(LibraryFiles.LOCK_DELAY).writeText("3600")
+		val tampered = appModel(folder.root)
+		tampered.await { start() }
+		assertEquals(Duration.ZERO, tampered.lockDelay)
+
+		relaunched.await { erase() }
+		assertFalse(LibraryFiles.LOCK_DELAY in libraryFiles())
+		val fresh = appModel(folder.root)
+		fresh.await { start() }
+		assertEquals(1.minutes, fresh.lockDelay)
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 package dev.hloth.nativenote.support
 
+import android.os.SystemClock
 import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.UserNotAuthenticatedException
 import androidx.test.platform.app.InstrumentationRegistry
@@ -36,6 +37,7 @@ fun appModel(
 	memoryAvailable: () -> Long = { Long.MAX_VALUE },
 	makeTransport: (String) -> SyncTransport = ::HttpTransport,
 	syncDelayMillis: Long = 30_000,
+	elapsed: () -> Long = SystemClock::elapsedRealtime,
 ) = AppModel(
 	LibraryFiles(directory),
 	hasSecureHardware,
@@ -48,6 +50,7 @@ fun appModel(
 	memoryAvailable = memoryAvailable,
 	makeTransport = makeTransport,
 	syncDelayMillis = syncDelayMillis,
+	elapsed = elapsed,
 	loadMnemonic = { Mnemonic(InstrumentationRegistry.getInstrumentation().targetContext.assets.open("english.txt").use { it.readBytes() }) },
 )
 

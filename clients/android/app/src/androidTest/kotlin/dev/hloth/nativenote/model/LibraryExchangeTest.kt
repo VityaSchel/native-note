@@ -18,6 +18,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -324,6 +325,7 @@ class LibraryExchangeTest {
 	@Test
 	fun leavingForThePickerKeepsTheLibraryUnlockedUntilItCloses() {
 		val model = library("library")
+		model.await { changeLockDelay(Duration.ZERO) }
 
 		onMain { model.prepareImport() }
 		onMain { model.appStopped() }

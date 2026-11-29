@@ -69,6 +69,8 @@ import dev.hloth.nativenote.support.appModel
 import dev.hloth.nativenote.support.await
 import dev.hloth.nativenote.support.hasHint
 import dev.hloth.nativenote.support.pressBack
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -394,6 +396,31 @@ class AccessScreensTest {
 		node(R.string.help).performScrollTo().performClick()
 
 		compose.onNode(hasText("https://git.hloth.dev/hloth/native-note/src/branch/main/docs/guides/getting-started.md", substring = true) and hasAnyAncestor(isDialog())).assertIsDisplayed()
+	}
+
+	@Test
+	fun autoLockOffersTheDelaysAndSaysTheChosenOne() {
+		var chosen: Duration? = null
+		var delay by mutableStateOf(1.minutes)
+		setContent {
+			SettingsScreen(onBack = {}, onChangePassword = { _, _ -> null }, lockDelay = delay, onLockDelay = {
+				chosen = it
+				delay = it
+			})
+		}
+		val context = InstrumentationRegistry.getInstrumentation().targetContext
+		val fiveMinutes = context.resources.getQuantityString(R.plurals.auto_lock_minutes, 5, 5)
+
+		compose.onNodeWithText(context.resources.getQuantityString(R.plurals.auto_lock_minutes, 1, 1)).assertIsDisplayed()
+		node(R.string.auto_lock).performClick()
+		assertEquals(3, compose.onAllNodes(hasAnyAncestor(isDialog()) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).fetchSemanticsNodes().size)
+		val option = compose.onNode(hasText(fiveMinutes) and hasAnyAncestor(isDialog()))
+		assertEquals(Role.RadioButton, option.fetchSemanticsNode().config[SemanticsProperties.Role])
+		option.performClick()
+
+		assertEquals(5.minutes, chosen)
+		compose.onNode(isDialog()).assertDoesNotExist()
+		compose.onNodeWithText(fiveMinutes).assertIsDisplayed()
 	}
 
 	@Test

@@ -44,6 +44,7 @@ import dev.hloth.nativenote.unlock.LibraryFiles
 import dev.hloth.nativenote.unlock.UnlockKeys
 import java.io.File
 import java.util.UUID
+import kotlin.time.Duration.Companion.minutes
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -108,6 +109,9 @@ class ScreenRenderTest {
 			save("onboarding-biometrics")
 			show { SettingsScreen(onBack = {}, onChangePassword = { _, _ -> null }, biometricUnlock = true) }
 			save("settings-biometrics")
+			show { SettingsScreen(onBack = {}, onChangePassword = { _, _ -> null }, biometricUnlock = true, lockDelay = 1.minutes) }
+			compose.onNodeWithText(context.getString(R.string.auto_lock)).performClick()
+			save("settings-auto-lock", dialog = true)
 			show { UnlockScreen(wrongPassword = true, isWorking = false, onUnlock = {}, onErase = {}) }
 			save("unlock-wrong-password")
 			compose.onNodeWithText(context.getString(R.string.forgot_password)).performClick()
