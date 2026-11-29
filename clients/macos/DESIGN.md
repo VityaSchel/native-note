@@ -12,7 +12,7 @@ Dependencies:
 
 ## Implementation details
 
-- Crypto, storage, unlock and the model live in the local package `NativeNoteKit`, which tests without the app host
+- Crypto, storage, unlock and the model live in the local package `NativeNoteKit`, which tests without the app host. It sits in `clients/apple/native-note-kit`, shared with iOS; macOS-only code (the in-window Touch ID glyph, the entitlement check through `SecTask`) is behind `os(macOS)`, and iOS asks the keychain whether it holds a group. Tests that need the sync server process, host tools or a real Secure Enclave run on macOS only
 - The editor is `NSTextView` (TextKit 2) in an `NSViewRepresentable`, one text storage, not SwiftUI `TextEditor`, which cannot style per range
 - The editor styles the title and writes the note from the text storage, so paste, undo and redo reach the note. Each note has its own undo history. Input-method text reaches the note on commit, and only text the editor did not show or write itself replaces its contents, so a composition survives a redraw
 - Database writes run off `@MainActor`; published state lives on it

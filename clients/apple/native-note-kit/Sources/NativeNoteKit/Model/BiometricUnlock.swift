@@ -1,8 +1,10 @@
-import AppKit
 import CryptoKit
 import LocalAuthentication
-import LocalAuthenticationEmbeddedUI
 import Observation
+#if os(macOS)
+	import AppKit
+	import LocalAuthenticationEmbeddedUI
+#endif
 
 @Observable final class BiometricUnlock {
 	typealias State = AppModel.TouchID
@@ -120,8 +122,20 @@ import Observation
 		}
 	}
 
-	func listen(through glyph: LAAuthenticationView, open: (SymmetricKey) async -> Error?) async -> AppModel.Failure? {
-		guard case let .listening(context) = state, glyph.context === context, glyph.window != nil, evaluating !== context else { return nil }
+	#if os(macOS)
+		func listen(through glyph: LAAuthenticationView, open: (SymmetricKey) async -> Error?) async -> AppModel.Failure? {
+			guard case let .listening(context) = state, glyph.context === context, glyph.window != nil else { return nil }
+			return await listen(with: context, open: open)
+		}
+	#else
+		func listen(open: (SymmetricKey) async -> Error?) async -> AppModel.Failure? {
+			guard case let .listening(context) = state else { return nil }
+			return await listen(with: context, open: open)
+		}
+	#endif
+
+	private func listen(with context: LAContext, open: (SymmetricKey) async -> Error?) async -> AppModel.Failure? {
+		guard evaluating !== context else { return nil }
 		evaluating = context
 		let confirming = confirmation != nil
 		let read: Result<StoredKeyRead, Error>

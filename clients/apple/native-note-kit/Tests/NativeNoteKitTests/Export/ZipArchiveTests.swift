@@ -109,7 +109,7 @@ struct ZipArchiveTests {
 		#expect(ZipArchive.crc32(Data(text.utf8)) == checksum)
 	}
 
-	@Test func unzipFindsNoErrorsAndExtractsIdenticalBytes() throws {
+	@Test(.launchesHostTools) func unzipFindsNoErrorsAndExtractsIdenticalBytes() throws {
 		let directory = try scratchDirectory()
 		let archive = directory.appending(path: "export.zip")
 		let extracted = directory.appending(path: "extracted")
@@ -125,7 +125,7 @@ struct ZipArchiveTests {
 		#expect(try regularFiles(in: extracted).count == Self.sample.count)
 	}
 
-	@Test func zipinfoListsEveryEntryAsStoredWithItsUTCTime() throws {
+	@Test(.launchesHostTools) func zipinfoListsEveryEntryAsStoredWithItsUTCTime() throws {
 		let directory = try scratchDirectory()
 		let archive = directory.appending(path: "export.zip")
 		try ZipArchive.write(Self.sample).write(to: archive)
@@ -140,7 +140,7 @@ struct ZipArchiveTests {
 		#expect(listing.output.contains("3 files, \(total) bytes uncompressed, \(total) bytes compressed"))
 	}
 
-	@Test func readsStoredArchivesMadeByZip() throws {
+	@Test(.launchesHostTools) func readsStoredArchivesMadeByZip() throws {
 		let directory = try scratchDirectory()
 		let files = [
 			("a.md", Data("hello".utf8)),
@@ -161,7 +161,7 @@ struct ZipArchiveTests {
 		#expect(entries.map(\.data) == files.map(\.1))
 	}
 
-	@Test func rejectsDeflatedEntriesMadeByZip() throws {
+	@Test(.launchesHostTools) func rejectsDeflatedEntriesMadeByZip() throws {
 		let directory = try scratchDirectory()
 		try Data(String(repeating: "compressible ", count: 1_000).utf8).write(to: directory.appending(path: "long.md"))
 
@@ -424,24 +424,29 @@ private extension ZipArchiveTests {
 	}
 
 	func run(_ tool: String, _ arguments: [String], in directory: URL? = nil, input: String? = nil) throws -> ToolRun {
-		let process = Process()
-		let output = Pipe()
-		let stdin = Pipe()
-		process.executableURL = URL(filePath: tool)
-		process.arguments = arguments
-		process.currentDirectoryURL = directory
-		process.environment = ["LC_ALL": "en_US.UTF-8", "PATH": "/usr/bin:/bin", "TMPDIR": NSTemporaryDirectory()]
-		process.standardOutput = output
-		process.standardError = output
-		process.standardInput = input == nil ? FileHandle.nullDevice : stdin
-		try process.run()
-		if let input {
-			try stdin.fileHandleForWriting.write(contentsOf: Data(input.utf8))
-			try stdin.fileHandleForWriting.close()
-		}
-		let printed = try output.fileHandleForReading.readToEnd() ?? Data()
-		process.waitUntilExit()
-		return ToolRun(status: process.terminationStatus, output: String(decoding: printed, as: UTF8.self))
+	#if os(macOS)
+			let process = Process()
+			let output = Pipe()
+			let stdin = Pipe()
+			process.executableURL = URL(filePath: tool)
+			process.arguments = arguments
+			process.currentDirectoryURL = directory
+			process.environment = ["LC_ALL": "en_US.UTF-8", "PATH": "/usr/bin:/bin", "TMPDIR": NSTemporaryDirectory()]
+			process.standardOutput = output
+			process.standardError = output
+			process.standardInput = input == nil ? FileHandle.nullDevice : stdin
+			try process.run()
+			if let input {
+				try stdin.fileHandleForWriting.write(contentsOf: Data(input.utf8))
+				try stdin.fileHandleForWriting.close()
+			}
+			let printed = try output.fileHandleForReading.readToEnd() ?? Data()
+			process.waitUntilExit()
+			return ToolRun(status: process.terminationStatus, output: String(decoding: printed, as: UTF8.self))
+		
+	#else
+			throw HostToolsUnavailable()
+	#endif
 	}
 
 	func scratchDirectory() throws -> URL {

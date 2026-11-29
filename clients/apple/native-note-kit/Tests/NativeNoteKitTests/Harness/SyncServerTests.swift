@@ -2,6 +2,7 @@ import Foundation
 import Synchronization
 import Testing
 
+#if os(macOS)
 @Suite(.scratch, .syncServer)
 struct SyncServerTests {
 	@Test func aFinishedBuildLeavesNoLogBehind() {
@@ -20,3 +21,4 @@ struct SyncServerTests {
 		#expect(!server.isRunning)
 	}
 }
+#endif

@@ -77,7 +77,7 @@ struct LibraryEndToEndTests {
 		#expect(snapshot(relaunched.notes) == saved)
 	}
 
-	@Test func aPlainExportOpensInTheSystemUnzip() async throws {
+	@Test(.launchesHostTools) func aPlainExportOpensInTheSystemUnzip() async throws {
 		let (model, directory) = try await realLibrary(password: "correct horse battery")
 		let file = directory.appending(path: "Native Note.zip")
 		let extracted = directory.appending(path: "extracted")
@@ -171,45 +171,46 @@ struct LibraryEndToEndTests {
 		#expect(relaunched.failure == .wrongPassword)
 	}
 
-	@Test func touchIDTurnedOnWithThePasswordUnlocksTheRelaunchedLibrary() async throws {
-		let keys = FakeKeyStore()
-		let directory = temporaryDirectory()
-		let model = try await launch(in: directory, password: "correct horse battery", keyStore: keys)
-		try await fill(model, with: corpus)
-		let saved = snapshot(model.notes)
+	#if os(macOS)
+		@Test func touchIDTurnedOnWithThePasswordUnlocksTheRelaunchedLibrary() async throws {
+			let keys = FakeKeyStore()
+			let directory = temporaryDirectory()
+			let model = try await launch(in: directory, password: "correct horse battery", keyStore: keys)
+			try await fill(model, with: corpus)
+			let saved = snapshot(model.notes)
 
-		#expect(await model.enableBiometricUnlock(password: "correct horse batter") == .wrongPassword)
-		#expect(keys.storedKey == nil)
-		try await turnOnTouchID(model, password: "correct horse battery")
-		await model.lock()
-		keys.reply(with: .miss)
-		let missed = ContinuousClock.now
-		#expect(await touch(model))
-		#expect(model.touchID == .paused(.shaking))
-		try await settle { model.touchID.listeningContext != nil }
-		#expect(ContinuousClock.now - missed >= AppModel.Shake.duration)
-		#expect(model.shake == AppModel.Shake(count: 1, isRunning: false))
-		keys.reply(with: .key)
-		#expect(await touch(model))
-		#expect(model.phase == .unlocked)
-		#expect(snapshot(model.notes) == saved)
-		await model.close()
+			#expect(await model.enableBiometricUnlock(password: "correct horse batter") == .wrongPassword)
+			#expect(keys.storedKey == nil)
+			try await turnOnTouchID(model, password: "correct horse battery")
+			await model.lock()
+			keys.reply(with: .miss)
+			let missed = ContinuousClock.now
+			#expect(await touch(model))
+			#expect(model.touchID == .paused(.shaking))
+			try await settle { model.touchID.listeningContext != nil }
+			#expect(ContinuousClock.now - missed >= AppModel.Shake.duration)
+			#expect(model.shake == AppModel.Shake(count: 1, isRunning: false))
+			keys.reply(with: .key)
+			#expect(await touch(model))
+			#expect(model.phase == .unlocked)
+			#expect(snapshot(model.notes) == saved)
+			await model.close()
 
-		let relaunched = AppModel(directory: directory, keyStore: keys)
-		relaunched.start()
-		#expect(relaunched.touchID == .paused(.inBackground))
-		relaunched.appBecameActive()
-		let glyph = PairedGlyph(try #require(relaunched.touchID.listeningContext))
-		await relaunched.listen(through: glyph.view)
+			let relaunched = AppModel(directory: directory, keyStore: keys)
+			relaunched.start()
+			#expect(relaunched.touchID == .paused(.inBackground))
+			relaunched.appBecameActive()
+			let glyph = PairedGlyph(try #require(relaunched.touchID.listeningContext))
+			await relaunched.listen(through: glyph.view)
 
-		#expect(relaunched.phase == .unlocked)
-		#expect(relaunched.failure == nil)
-		#expect(snapshot(relaunched.notes) == saved)
-		#expect(keys.reasons == ["turn on Touch ID unlock", "unlock your notes", "unlock your notes", "unlock your notes"])
-		#expect(keys.contexts.last === glyph.view.context)
-		#expect(keys.contexts.allSatisfy(isInvalidated))
-	}
-
+			#expect(relaunched.phase == .unlocked)
+			#expect(relaunched.failure == nil)
+			#expect(snapshot(relaunched.notes) == saved)
+			#expect(keys.reasons == ["turn on Touch ID unlock", "unlock your notes", "unlock your notes", "unlock your notes"])
+			#expect(keys.contexts.last === glyph.view.context)
+			#expect(keys.contexts.allSatisfy(isInvalidated))
+		}
+	#endif
 	@Test func setUpAfterACrashKeepsTheOrphanedNotes() async throws {
 		let directory = temporaryDirectory()
 		let orphan = try await openStore(at: AppLock.databaseFile(in: directory))
@@ -242,13 +243,18 @@ struct LibraryEndToEndTests {
 	}
 
 	private func run(_ tool: String, _ arguments: [String]) throws -> Int32 {
-		let process = Process()
-		process.executableURL = URL(fileURLWithPath: tool)
-		process.arguments = arguments
-		process.standardOutput = FileHandle.nullDevice
-		process.standardError = FileHandle.nullDevice
-		try process.run()
-		process.waitUntilExit()
-		return process.terminationStatus
+	#if os(macOS)
+			let process = Process()
+			process.executableURL = URL(fileURLWithPath: tool)
+			process.arguments = arguments
+			process.standardOutput = FileHandle.nullDevice
+			process.standardError = FileHandle.nullDevice
+			try process.run()
+			process.waitUntilExit()
+			return process.terminationStatus
+		
+	#else
+			throw HostToolsUnavailable()
+	#endif
 	}
 }

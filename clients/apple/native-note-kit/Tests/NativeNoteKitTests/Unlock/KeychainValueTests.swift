@@ -33,7 +33,7 @@ struct KeychainValueTests {
 	}
 
 	@Test func eachTouchIDAnswerBecomesWhatTheLockScreenShows() throws {
-		let expected: [(LAError.Code, StoredKeyRead)] = [
+		var expected: [(LAError.Code, StoredKeyRead)] = [
 			(.authenticationFailed, .missed),
 			(.biometryLockout, .lockedOut),
 			(.userCancel, .cancelled),
@@ -42,13 +42,13 @@ struct KeychainValueTests {
 			(.userFallback, .cancelled),
 			(.invalidContext, .cancelled),
 			(.notInteractive, .cancelled),
-			(.invalidDimensions, .cancelled),
 			(.biometryNotAvailable, .unavailable),
 			(.biometryNotEnrolled, .unavailable),
-			(.biometryNotPaired, .unavailable),
-			(.biometryDisconnected, .unavailable),
 			(.passcodeNotSet, .unavailable),
 		]
+		#if os(macOS)
+			expected += [(.invalidDimensions, .cancelled), (.biometryNotPaired, .unavailable), (.biometryDisconnected, .unavailable)]
+		#endif
 
 		for (code, read) in expected {
 			#expect(try KeychainUnlockKeyStore.outcome(ofEvaluation: LAError(code)) == read, "\(code)")

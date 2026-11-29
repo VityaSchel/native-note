@@ -10,6 +10,7 @@ struct SyncServerUnavailable: Error, CustomStringConvertible {
 	let description: String
 }
 
+#if os(macOS)
 struct BuildsSyncServer: SuiteTrait, TestTrait, TestScoping {
 	final class Started: Sendable {
 		private let servers = Mutex<[SyncServer]>([])
@@ -171,6 +172,39 @@ final class SyncServer: @unchecked Sendable {
 		return workspace.appending(path: "target/debug/native-note-server")
 	}
 }
+#else
+extension Trait where Self == ConditionTrait {
+	static var syncServer: Self { .disabled("The sync server runs as a separate process, which the iOS simulator cannot start") }
+}
+
+final class SyncServer: Sendable {
+	static let buildLog = URL.temporaryDirectory.appending(path: "native-note-server-build.log")
+
+	let data = URL.temporaryDirectory
+
+	init() throws {
+		throw SyncServerUnavailable(description: "The sync server runs only on macOS")
+	}
+
+	var isRunning: Bool { false }
+
+	var url: URL { URL(string: "http://127.0.0.1:9/")! }
+
+	var apiKey: SymmetricKey {
+		get throws { throw SyncServerUnavailable(description: "The sync server runs only on macOS") }
+	}
+
+	func start() throws {
+		throw SyncServerUnavailable(description: "The sync server runs only on macOS")
+	}
+
+	func kill() {}
+
+	func restart() throws {
+		throw SyncServerUnavailable(description: "The sync server runs only on macOS")
+	}
+}
+#endif
 
 final class TestTransport: SyncTransport, @unchecked Sendable {
 	enum Fault {

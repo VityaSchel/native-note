@@ -44,8 +44,13 @@ nonisolated enum Keychain {
 	static let accessGroupEntitlement = "keychain-access-groups"
 
 	static let holdsAccessGroup: Bool = {
-		guard let task = SecTaskCreateFromSelf(nil) else { return false }
-		return SecTaskCopyValueForEntitlement(task, accessGroupEntitlement as CFString, nil) != nil
+		#if os(macOS)
+			guard let task = SecTaskCreateFromSelf(nil) else { return false }
+			return SecTaskCopyValueForEntitlement(task, accessGroupEntitlement as CFString, nil) != nil
+		#else
+			let probe: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrService: "dev.hloth.nativenote.keychain-probe", kSecMatchLimit: kSecMatchLimitOne]
+			return SecItemCopyMatching(probe as CFDictionary, nil) != errSecMissingEntitlement
+		#endif
 	}()
 }
 

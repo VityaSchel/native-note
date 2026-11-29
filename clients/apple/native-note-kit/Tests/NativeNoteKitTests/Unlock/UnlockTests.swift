@@ -326,7 +326,7 @@ struct UnlockTests {
 		#expect(try records(directory).read() == nil)
 	}
 
-	@Test(.enabled(if: MachineKey.isAvailable))
+	@Test(.enabled(if: MachineKey.isAvailable && !MachineKey.isEmulated, "the simulator's Secure Enclave accepts a damaged key blob"))
 	func aKeyThatLoadsButCannotDeriveIsNamed() async throws {
 		let directory = temporaryDirectory()
 		var damaged = try await seed("old password", in: directory)

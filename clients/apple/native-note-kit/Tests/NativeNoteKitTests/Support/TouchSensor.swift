@@ -1,9 +1,12 @@
-import AppKit
 import LocalAuthentication
-import LocalAuthenticationEmbeddedUI
+#if os(macOS)
+	import AppKit
+	import LocalAuthenticationEmbeddedUI
+#endif
 
 @testable import NativeNoteKit
 
+#if os(macOS)
 @MainActor
 final class PairedGlyph {
 	let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 128, height: 128), styleMask: [.borderless], backing: .buffered, defer: true)
@@ -27,6 +30,15 @@ func touch(_ model: AppModel) async -> Bool {
 	await model.listen(through: glyph.view)
 	return true
 }
+#else
+@MainActor
+@discardableResult
+func touch(_ model: AppModel) async -> Bool {
+	guard case .listening = model.touchID else { return false }
+	await model.listen()
+	return true
+}
+#endif
 
 @MainActor
 final class Flag {

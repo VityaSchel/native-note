@@ -852,76 +852,79 @@ struct BiometricUnlockTests {
 		#expect(keys.storedKey == nil)
 	}
 
-	@Test func theKeyStoreReadsOnlyThroughTheContextOfAGlyphInTheWindow() async throws {
-		let keys = FakeKeyStore()
-		let (model, _) = try await library.lockedWithTouchID(keys)
-		keys.reply(with: .miss)
-		var glyphs: [PairedGlyph] = []
+	#if os(macOS)
+		@Test func theKeyStoreReadsOnlyThroughTheContextOfAGlyphInTheWindow() async throws {
+			let keys = FakeKeyStore()
+			let (model, _) = try await library.lockedWithTouchID(keys)
+			keys.reply(with: .miss)
+			var glyphs: [PairedGlyph] = []
 
-		for _ in 0 ..< 3 {
+			for _ in 0 ..< 3 {
+				let glyph = try #require(PairedGlyph(listeningFor: model))
+				glyphs.append(glyph)
+				await model.listen(through: glyph.view)
+				try await endShake(of: model)
+			}
+
+			#expect(keys.contexts.count == 3)
+			for (context, glyph) in zip(keys.contexts, glyphs) {
+				#expect(context === glyph.view.context)
+				#expect(glyph.view.window === glyph.window)
+			}
+			#expect(keys.contexts.allSatisfy(isInvalidated))
+		}
+
+		@Test func aGlyphPairedWithAnotherContextStartsNothing() async throws {
+			let keys = FakeKeyStore()
+			let (model, _) = try await library.lockedWithTouchID(keys)
+			let listening = try #require(model.touchID.listeningContext)
+
+			await model.listen(through: PairedGlyph(LAContext()).view)
+
+			#expect(keys.contexts.isEmpty)
+			#expect(model.touchID.listeningContext === listening)
+			#expect(model.phase == .locked)
+		}
+
+		@Test func aGlyphOutsideAWindowStartsNothing() async throws {
+			let keys = FakeKeyStore()
+			let (model, _) = try await library.lockedWithTouchID(keys)
+			let listening = try #require(model.touchID.listeningContext)
+
+			await model.listen(through: PairedGlyph(listening, inWindow: false).view)
+
+			#expect(keys.contexts.isEmpty)
+			#expect(model.phase == .locked)
+		}
+
+		@Test func aGlyphForAnAttemptThatEndedStartsNothing() async throws {
+			let keys = FakeKeyStore()
+			let (model, _) = try await library.lockedWithTouchID(keys)
+			let stale = try #require(PairedGlyph(listeningFor: model))
+			model.appResignedActive()
+			model.appBecameActive()
+
+			await model.listen(through: stale.view)
+
+			#expect(keys.contexts.isEmpty)
+			#expect(model.touchID.listeningContext != nil)
+			#expect(model.phase == .locked)
+		}
+
+		@Test func aGlyphStartsOneReadAtATime() async throws {
+			let keys = FakeKeyStore()
+			let (model, _) = try await library.lockedWithTouchID(keys)
 			let glyph = try #require(PairedGlyph(listeningFor: model))
-			glyphs.append(glyph)
+			keys.whileLoading { @MainActor in
+				keys.whileLoading {}
+				await model.listen(through: glyph.view)
+			}
+
 			await model.listen(through: glyph.view)
-			try await endShake(of: model)
+
+			#expect(keys.contexts.count == 1)
+			#expect(model.phase == .unlocked)
 		}
+	#endif
 
-		#expect(keys.contexts.count == 3)
-		for (context, glyph) in zip(keys.contexts, glyphs) {
-			#expect(context === glyph.view.context)
-			#expect(glyph.view.window === glyph.window)
-		}
-		#expect(keys.contexts.allSatisfy(isInvalidated))
-	}
-
-	@Test func aGlyphPairedWithAnotherContextStartsNothing() async throws {
-		let keys = FakeKeyStore()
-		let (model, _) = try await library.lockedWithTouchID(keys)
-		let listening = try #require(model.touchID.listeningContext)
-
-		await model.listen(through: PairedGlyph(LAContext()).view)
-
-		#expect(keys.contexts.isEmpty)
-		#expect(model.touchID.listeningContext === listening)
-		#expect(model.phase == .locked)
-	}
-
-	@Test func aGlyphOutsideAWindowStartsNothing() async throws {
-		let keys = FakeKeyStore()
-		let (model, _) = try await library.lockedWithTouchID(keys)
-		let listening = try #require(model.touchID.listeningContext)
-
-		await model.listen(through: PairedGlyph(listening, inWindow: false).view)
-
-		#expect(keys.contexts.isEmpty)
-		#expect(model.phase == .locked)
-	}
-
-	@Test func aGlyphForAnAttemptThatEndedStartsNothing() async throws {
-		let keys = FakeKeyStore()
-		let (model, _) = try await library.lockedWithTouchID(keys)
-		let stale = try #require(PairedGlyph(listeningFor: model))
-		model.appResignedActive()
-		model.appBecameActive()
-
-		await model.listen(through: stale.view)
-
-		#expect(keys.contexts.isEmpty)
-		#expect(model.touchID.listeningContext != nil)
-		#expect(model.phase == .locked)
-	}
-
-	@Test func aGlyphStartsOneReadAtATime() async throws {
-		let keys = FakeKeyStore()
-		let (model, _) = try await library.lockedWithTouchID(keys)
-		let glyph = try #require(PairedGlyph(listeningFor: model))
-		keys.whileLoading { @MainActor in
-			keys.whileLoading {}
-			await model.listen(through: glyph.view)
-		}
-
-		await model.listen(through: glyph.view)
-
-		#expect(keys.contexts.count == 1)
-		#expect(model.phase == .unlocked)
-	}
 }

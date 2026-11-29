@@ -1,6 +1,8 @@
 import CryptoKit
 import Foundation
-import LocalAuthenticationEmbeddedUI
+#if os(macOS)
+	import LocalAuthenticationEmbeddedUI
+#endif
 import Observation
 
 @Observable public final class AppModel {
@@ -542,11 +544,20 @@ import Observation
 		biometricUnlock.cancelTurningOn()
 	}
 
-	public func listen(through glyph: LAAuthenticationView) async {
-		let failure = await biometricUnlock.listen(through: glyph) { key in
-			await self.openLibrary { try await Unlock.open(key: key, in: self.directory, records: self.records) }
+	#if os(macOS)
+		public func listen(through glyph: LAAuthenticationView) async {
+			let failure = await biometricUnlock.listen(through: glyph, open: openWithStoredKey)
+			if let failure { self.failure = failure }
 		}
-		if let failure { self.failure = failure }
+	#else
+		public func listen() async {
+			let failure = await biometricUnlock.listen(open: openWithStoredKey)
+			if let failure { self.failure = failure }
+		}
+	#endif
+
+	private func openWithStoredKey(_ key: SymmetricKey) async -> Error? {
+		await openLibrary { try await Unlock.open(key: key, in: self.directory, records: self.records) }
 	}
 
 	public static func isEncryptedExport(at url: URL) -> Bool {

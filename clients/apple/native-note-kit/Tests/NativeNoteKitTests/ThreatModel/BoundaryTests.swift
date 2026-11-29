@@ -151,7 +151,7 @@ struct BoundaryTests {
 		#expect(found == workspacePassword)
 	}
 
-	@Test func sqlCipherUsesCommonCryptoAndBothCLibrariesArePinned() async throws {
+	@Test(.launchesHostTools) func sqlCipherUsesCommonCryptoAndBothCLibrariesArePinned() async throws {
 		let url = temporaryDatabase()
 		try makeDirectory(for: url)
 		let connection = try SQLiteConnection(url: url, rawKey: SymmetricKey(size: .bits256))
@@ -192,15 +192,20 @@ struct BoundaryTests {
 	}
 
 	private func gitlink(of path: String) throws -> String? {
-		let git = Process()
-		git.executableURL = URL(filePath: "/usr/bin/env")
-		git.arguments = ["git", "ls-files", "--stage", "--", path]
-		git.currentDirectoryURL = repository
-		let output = Pipe()
-		git.standardOutput = output
-		try git.run()
-		let entry = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self).split(whereSeparator: \.isWhitespace)
-		git.waitUntilExit()
-		return entry.count == 4 && entry[0] == "160000" ? String(entry[1]) : nil
+	#if os(macOS)
+			let git = Process()
+			git.executableURL = URL(filePath: "/usr/bin/env")
+			git.arguments = ["git", "ls-files", "--stage", "--", path]
+			git.currentDirectoryURL = repository
+			let output = Pipe()
+			git.standardOutput = output
+			try git.run()
+			let entry = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self).split(whereSeparator: \.isWhitespace)
+			git.waitUntilExit()
+			return entry.count == 4 && entry[0] == "160000" ? String(entry[1]) : nil
+		
+	#else
+			throw HostToolsUnavailable()
+	#endif
 	}
 }
