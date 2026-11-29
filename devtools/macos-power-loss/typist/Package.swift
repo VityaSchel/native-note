@@ -14,7 +14,7 @@ let package = Package(
 	name: "NativeNoteTypist",
 	platforms: [.macOS(.v26)],
 	dependencies: [
-		.package(path: "../../../clients/macos/native-note-kit"),
+		.package(path: "../../../clients/apple/native-note-kit"),
 		.package(path: ".."),
 	],
 	targets: [

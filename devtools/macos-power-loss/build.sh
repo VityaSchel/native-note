@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
-kit=../../clients/macos/native-note-kit
+kit=../../clients/apple/native-note-kit
 typist_package=typist
 typist_imports_kit_internals=(-Xswiftc -enable-testing)
 

@@ -22,10 +22,10 @@ class NativePinsTest {
 			assertTrue("$path is checked out at $revision", checkedOut(path).startsWith(revision!!))
 		}
 
-		val kit = File(repository, "clients/macos/native-note-kit")
+		val kit = File(repository, "clients/apple/native-note-kit")
 		val script = File(kit, "Scripts/sqlcipher-amalgamation.sh").readLines()
 		fun pinned(name: String) = script.first { it.startsWith("$name=\"") }.substringAfter('"').substringBefore('"')
-		assertEquals(pinned("commit"), checkedOut("clients/macos/native-note-kit/sqlcipher"))
+		assertEquals(pinned("commit"), checkedOut("clients/apple/native-note-kit/sqlcipher"))
 		assertEquals(64, pinned("sqlite3_c_sha256").length)
 		val cmake = File(repository, "clients/android/app/src/main/cpp/CMakeLists.txt").readText()
 		assertTrue(cmake.contains("SQLCIPHER_CRYPTO_LIBTOMCRYPT"))

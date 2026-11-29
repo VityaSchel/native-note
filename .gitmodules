@@ -1,5 +1,5 @@
 [submodule "sqlcipher"]
-	path = clients/macos/native-note-kit/sqlcipher
+	path = clients/apple/native-note-kit/sqlcipher
 	url = https://github.com/sqlcipher/sqlcipher.git
 	shallow = true
 [submodule "argon2"]

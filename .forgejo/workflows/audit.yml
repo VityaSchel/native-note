@@ -109,7 +109,7 @@ jobs:
           git remote add origin "$FORGEJO_SERVER_URL/$FORGEJO_REPOSITORY.git"
           git fetch -q --depth 1 origin "$FORGEJO_REF"
           git checkout -q FETCH_HEAD
-          git submodule update --init --depth 1 clients/android/argon2 clients/android/libtomcrypt clients/macos/native-note-kit/sqlcipher
+          git submodule update --init --depth 1 clients/android/argon2 clients/android/libtomcrypt clients/apple/native-note-kit/sqlcipher
 
       - name: Install the pinned SDK
         run: cd "$WORKSPACE" && ./.forgejo/scripts/install-android-sdk.sh "$ANDROID_HOME"

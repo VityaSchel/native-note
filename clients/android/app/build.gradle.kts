@@ -81,7 +81,7 @@ kotlin {
 }
 
 val sqlcipherAmalgamation = tasks.register<Exec>("sqlcipherAmalgamation") {
-	val kit = rootDir.resolve("../macos/native-note-kit")
+	val kit = rootDir.resolve("../apple/native-note-kit")
 	val script = kit.resolve("Scripts/sqlcipher-amalgamation.sh")
 	commandLine(script)
 	inputs.file(script)

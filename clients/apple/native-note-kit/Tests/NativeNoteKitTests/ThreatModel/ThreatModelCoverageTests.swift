@@ -40,7 +40,7 @@ struct ThreatModelCoverageTests {
 		let kind: Kind
 
 		static func swift(_ file: String, _ name: String) -> Proof {
-			Proof(file: "clients/macos/native-note-kit/Tests/NativeNoteKitTests/\(file).swift", name: name, kind: .swiftTest)
+			Proof(file: "clients/apple/native-note-kit/Tests/NativeNoteKitTests/\(file).swift", name: name, kind: .swiftTest)
 		}
 
 		static func rust(_ file: String, _ name: String) -> Proof {

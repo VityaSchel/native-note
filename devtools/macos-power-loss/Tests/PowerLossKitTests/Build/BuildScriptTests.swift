@@ -23,7 +23,7 @@ struct BuildScriptTests {
 		for item in ["build.sh", "guest"] {
 			try manager.copyItem(at: harness.appending(path: item), to: checkout.appending(path: item))
 		}
-		try stub("sqlcipher-amalgamation.sh", in: directory.appending(path: "checkout/clients/macos/native-note-kit/Scripts"), #"echo "sqlcipher-amalgamation.sh" >>"$CALLS""#)
+		try stub("sqlcipher-amalgamation.sh", in: directory.appending(path: "checkout/clients/apple/native-note-kit/Scripts"), #"echo "sqlcipher-amalgamation.sh" >>"$CALLS""#)
 		try manager.createDirectory(at: products.appending(path: "guest"), withIntermediateDirectories: true)
 		try manager.createDirectory(at: typistProducts, withIntermediateDirectories: true)
 		try Data().write(to: products.appending(path: "guest/left-from-an-older-build"))
@@ -103,6 +103,6 @@ struct BuildScriptTests {
 		#expect(!harnessManifest.contains(".package("))
 		#expect(Set(harnessTargets.map(\.lastPathComponent)) == ["PowerLoss", "PowerLossAgent", "PowerLossKit"])
 		let typistManifest = try String(contentsOf: harness.appending(path: "typist/Package.swift"), encoding: .utf8)
-		#expect(typistManifest.contains(#".package(path: "../../../clients/macos/native-note-kit")"#))
+		#expect(typistManifest.contains(#".package(path: "../../../clients/apple/native-note-kit")"#))
 	}
 }

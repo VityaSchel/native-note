@@ -4,7 +4,7 @@ project(native-note C)
 get_filename_component(repository "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../.." REALPATH)
 set(argon2 ${repository}/clients/android/argon2)
 set(libtomcrypt ${repository}/clients/android/libtomcrypt)
-set(amalgamation ${repository}/clients/macos/native-note-kit/Sources/SQLCipher)
+set(amalgamation ${repository}/clients/apple/native-note-kit/Sources/SQLCipher)
 
 add_compile_options(-O3 -ffunction-sections -fdata-sections -ffile-prefix-map=${repository}=.)
 

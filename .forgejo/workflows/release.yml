@@ -183,7 +183,7 @@ jobs:
           git remote add origin "$FORGEJO_SERVER_URL/$FORGEJO_REPOSITORY.git"
           git fetch -q --depth 1 origin "refs/tags/$RELEASE_TAG"
           git checkout -q FETCH_HEAD
-          git submodule update --init --depth 1 clients/android/argon2 clients/android/libtomcrypt clients/macos/native-note-kit/sqlcipher
+          git submodule update --init --depth 1 clients/android/argon2 clients/android/libtomcrypt clients/apple/native-note-kit/sqlcipher
           echo "building $RELEASE_TAG at $(git rev-parse HEAD)"
 
       - name: Install system packages
@@ -249,7 +249,7 @@ jobs:
           git remote add origin "$FORGEJO_SERVER_URL/$FORGEJO_REPOSITORY.git"
           git fetch -q --depth 1 origin "refs/tags/$RELEASE_TAG"
           git checkout -q FETCH_HEAD
-          git submodule update --init --depth 1 clients/android/argon2 clients/android/libtomcrypt clients/macos/native-note-kit/sqlcipher
+          git submodule update --init --depth 1 clients/android/argon2 clients/android/libtomcrypt clients/apple/native-note-kit/sqlcipher
           echo "building $RELEASE_TAG at $(git rev-parse HEAD)"
 
       - name: Install system packages

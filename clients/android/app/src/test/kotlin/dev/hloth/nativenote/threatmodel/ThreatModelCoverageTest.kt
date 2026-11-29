@@ -51,7 +51,7 @@ class ThreatModelCoverageTest {
 
 			fun jvm(file: String, name: String) = Proof("clients/android/app/src/test/kotlin/dev/hloth/nativenote/$file.kt", name, Kind.Kotlin)
 
-			fun macOS(file: String, name: String) = Proof("clients/macos/native-note-kit/Tests/NativeNoteKitTests/$file.swift", name, Kind.Swift)
+			fun macOS(file: String, name: String) = Proof("clients/apple/native-note-kit/Tests/NativeNoteKitTests/$file.swift", name, Kind.Swift)
 
 			fun rust(file: String, name: String) = Proof(file, name, Kind.Rust)
 

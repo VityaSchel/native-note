@@ -54,7 +54,7 @@ Offline-first. Notes are encrypted at rest under a mandatory unlock password; a 
 | Reverse proxy                 | Untrusted, sees sealed envelopes only                                                      |
 | Network                       | Untrusted, sees sealed envelopes only                                                      |
 
-[ThreatModelCoverageTests](../clients/macos/native-note-kit/Tests/NativeNoteKitTests/ThreatModel/ThreatModelCoverageTests.swift) maps every row and entry in this section, non-goals included, to the tests that prove it; [ThreatModelCoverageTest](../clients/android/app/src/test/kotlin/dev/hloth/nativenote/threatmodel/ThreatModelCoverageTest.kt) does the same for Android, reusing the macOS and server proofs of what the server stores.
+[ThreatModelCoverageTests](../clients/apple/native-note-kit/Tests/NativeNoteKitTests/ThreatModel/ThreatModelCoverageTests.swift) maps every row and entry in this section, non-goals included, to the tests that prove it; [ThreatModelCoverageTest](../clients/android/app/src/test/kotlin/dev/hloth/nativenote/threatmodel/ThreatModelCoverageTest.kt) does the same for Android, reusing the macOS and server proofs of what the server stores.
 
 Known limitations, out of scope:
 

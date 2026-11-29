@@ -285,7 +285,7 @@ jobs:
             || { echo "FATAL: head moved since the run was queued (want $want, got $(git rev-parse HEAD))"; exit 1; }
 
       - name: Check out the native submodules
-        run: cd "$WORKSPACE" && git submodule update --init --depth 1 clients/android/argon2 clients/android/libtomcrypt clients/macos/native-note-kit/sqlcipher
+        run: cd "$WORKSPACE" && git submodule update --init --depth 1 clients/android/argon2 clients/android/libtomcrypt clients/apple/native-note-kit/sqlcipher
 
       - name: Install the pinned SDK
         run: cd "$WORKSPACE" && ./.forgejo/scripts/install-android-sdk.sh "$ANDROID_HOME"

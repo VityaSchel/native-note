@@ -8,7 +8,7 @@ readonly root=/private/tmp/native-note-release
 repo=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
 readonly repo
 readonly developer_dir=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
-readonly kit=clients/macos/native-note-kit
+readonly kit=clients/apple/native-note-kit
 readonly lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 readonly amalgamation=(Sources/SQLCipher/sqlite3.c Sources/SQLCipher/include/sqlite3.h)
 commit=$(git -C "$repo" rev-parse --verify "${1:-HEAD}^{commit}")

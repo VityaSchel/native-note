@@ -32,7 +32,7 @@ api_key=$(tr -d '[:space:]' <"$work/server/api-key")
 macos() {
 	DEVELOPER_DIR=$developer_dir NATIVE_NOTE_CROSS_CLIENT=$1 NATIVE_NOTE_SERVER=$address NATIVE_NOTE_API_KEY=$api_key \
 		NATIVE_NOTE_OUT="$work/macos.txt" NATIVE_NOTE_WORDS=${words:-} NATIVE_NOTE_EXPECT=${expect:-} \
-		swift test --package-path "$repo/clients/macos/native-note-kit" --filter "CrossClientTests/$2"
+		swift test --package-path "$repo/clients/apple/native-note-kit" --filter "CrossClientTests/$2"
 }
 
 echo "macOS writes a library"

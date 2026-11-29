@@ -7,7 +7,7 @@ readonly root=/tmp/native-note-android
 readonly gradle_home=/tmp/native-note-android-gradle
 readonly android_jar_sha256=d827b4304f0144ad6332f7a236ccf0659f6bd845f5ba739db475d9e822272c85
 readonly r8_mapping_in_bundle=BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map
-readonly kit=clients/macos/native-note-kit
+readonly kit=clients/apple/native-note-kit
 readonly amalgamation=(Sources/SQLCipher/sqlite3.c Sources/SQLCipher/include/sqlite3.h)
 repo=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)
 readonly repo

@@ -22,7 +22,7 @@ class LicensesTest {
 
 	@Test
 	fun theNoticesQuoteTheSQLCipherLicenseThatBinaryCopiesMustReproduce() {
-		assertQuoted(source("clients/macos/native-note-kit/sqlcipher/LICENSE.md"))
+		assertQuoted(source("clients/apple/native-note-kit/sqlcipher/LICENSE.md"))
 	}
 
 	@Test

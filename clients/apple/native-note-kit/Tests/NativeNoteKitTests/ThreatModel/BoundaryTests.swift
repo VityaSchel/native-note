@@ -159,7 +159,7 @@ struct BoundaryTests {
 		#expect(try connection.scalar("PRAGMA cipher") == "aes-256-cbc")
 		#expect(try connection.scalar("PRAGMA cipher_hmac_algorithm") == "HMAC_SHA512")
 
-		let kit = repository.appending(path: "clients/macos/native-note-kit")
+		let kit = repository.appending(path: "clients/apple/native-note-kit")
 		let package = try String(contentsOf: kit.appending(path: "Package.swift"), encoding: .utf8)
 		let resolved = try JSONSerialization.jsonObject(with: Data(contentsOf: kit.appending(path: "Package.resolved"))) as? [String: Any]
 		let pins = try #require(resolved?["pins"] as? [[String: Any]])
@@ -175,7 +175,7 @@ struct BoundaryTests {
 			#expect(value.count == digits && value.allSatisfy(\.isHexDigit), "\(name)")
 			return value
 		}
-		#expect(try gitlink(of: "clients/macos/native-note-kit/sqlcipher") == (try pinned("commit", digits: 40)))
+		#expect(try gitlink(of: "clients/apple/native-note-kit/sqlcipher") == (try pinned("commit", digits: 40)))
 		for (name, path) in [("sqlite3_c_sha256", "sqlite3.c"), ("sqlite3_h_sha256", "include/sqlite3.h")] {
 			let generated = try Data(contentsOf: kit.appending(path: "Sources/SQLCipher/\(path)"))
 			#expect(SHA256.hash(data: generated).map { String(format: "%02x", $0) }.joined() == (try pinned(name, digits: 64)), "\(path)")
@@ -183,7 +183,7 @@ struct BoundaryTests {
 	}
 
 	@Test func thePackageTheAppLinksHoldsNoDevelopmentTool() throws {
-		let kit = repository.appending(path: "clients/macos/native-note-kit")
+		let kit = repository.appending(path: "clients/apple/native-note-kit")
 		let package = try String(contentsOf: kit.appending(path: "Package.swift"), encoding: .utf8)
 		let targets = try FileManager.default.contentsOfDirectory(at: kit.appending(path: "Sources"), includingPropertiesForKeys: nil, options: .skipsHiddenFiles)
 

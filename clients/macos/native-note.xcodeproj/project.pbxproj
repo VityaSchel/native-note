@@ -41,7 +41,7 @@
 		A7B544E0302899F700E267CC /* Package Test Support */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			name = "Package Test Support";
-			path = "native-note-kit/Tests/NativeNoteKitTests/Support";
+			path = "../apple/native-note-kit/Tests/NativeNoteKitTests/Support";
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -509,7 +509,7 @@
 /* Begin XCLocalSwiftPackageReference section */
 		A7B544D0302899F700E267CC /* XCLocalSwiftPackageReference "native-note-kit" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = "native-note-kit";
+			relativePath = "../apple/native-note-kit";
 		};
 /* End XCLocalSwiftPackageReference section */
 

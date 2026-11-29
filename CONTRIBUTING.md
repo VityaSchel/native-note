@@ -65,11 +65,11 @@ NATIVE_NOTE_ENTITLEMENTS = NativeNote.entitlements
 
 ```sh
 cd clients/macos
-native-note-kit/Scripts/sqlcipher-amalgamation.sh
+../apple/native-note-kit/Scripts/sqlcipher-amalgamation.sh
 xcodebuild build -project native-note.xcodeproj -scheme native-note -configuration Release -destination 'generic/platform=macOS' -derivedDataPath build -allowProvisioningUpdates
 ditto "build/Build/Products/Release/Native Note.app" "/Applications/Native Note.app"
 xcodebuild test -project native-note.xcodeproj -scheme native-note -destination 'platform=macOS'
-(cd native-note-kit && swift test)
+(cd ../apple/native-note-kit && swift test)
 ```
 
 The package's sync tests build and run the server. Hosted coverage needs `ENABLE_APP_SANDBOX=NO`. A release, one notarized zip per architecture in `releases/`, built from a clean tree with the version set in the project, needs Xcode 27A266a, the team's Developer ID certificate and provisioning profile and the `native-note` notarytool profile: `.forgejo/scripts/macos-release.sh [<tag>]`. An App Store package, one universal `.pkg` in `releases/` for Transporter, needs an Apple Distribution and a Mac Installer Distribution certificate and a Mac App Store provisioning profile instead: `.forgejo/scripts/macos-appstore.sh [<tag>]`. Building without signing and checking published zips: [BUILD.md](BUILD.md#macos-app).
@@ -80,7 +80,7 @@ The package's sync tests build and run the server. Hosted coverage needs `ENABLE
 
 ### Android client
 
-A JDK 17 or newer to launch Gradle, which downloads the Temurin 25 that builds, and the Android SDK with platform 37.1 revision 1, build-tools 36.0.0, NDK r30 (`30.0.16248370`) and CMake 4.1.2, with `ANDROID_HOME` set to it, a C compiler and `make` for SQLCipher's amalgamation, and the native submodules (`git submodule update --init clients/android/argon2 clients/android/libtomcrypt clients/macos/native-note-kit/sqlcipher`); on Debian or Ubuntu, as root, `.forgejo/scripts/install-android-sdk.sh <sdk directory>` installs them. Instrumented tests run on a headless emulator of the `google_atd` API 36 image, or a phone, under the application ID `dev.hloth.nativenote.debug`.
+A JDK 17 or newer to launch Gradle, which downloads the Temurin 25 that builds, and the Android SDK with platform 37.1 revision 1, build-tools 36.0.0, NDK r30 (`30.0.16248370`) and CMake 4.1.2, with `ANDROID_HOME` set to it, a C compiler and `make` for SQLCipher's amalgamation, and the native submodules (`git submodule update --init clients/android/argon2 clients/android/libtomcrypt clients/apple/native-note-kit/sqlcipher`); on Debian or Ubuntu, as root, `.forgejo/scripts/install-android-sdk.sh <sdk directory>` installs them. Instrumented tests run on a headless emulator of the `google_atd` API 36 image, or a phone, under the application ID `dev.hloth.nativenote.debug`.
 
 ```sh
 cd clients/android

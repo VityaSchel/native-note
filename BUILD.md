@@ -63,7 +63,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 | Component                                          | Where it's pinned                                                                    |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | Xcode, with its Swift, clang, linker and macOS SDK | `xcode_build` in `macos-build.sh`                                                    |
-| SQLCipher                                          | `clients/macos/native-note-kit/sqlcipher`, `Scripts/sqlcipher-amalgamation.sh`       |
+| SQLCipher                                          | `clients/apple/native-note-kit/sqlcipher`, `Scripts/sqlcipher-amalgamation.sh`       |
 | Argon2                                             | `Package.resolved`, `native-note.xcodeproj/project.xcworkspace/xcshareddata/swiftpm` |
 | Version, build number and build settings           | `clients/macos/native-note.xcodeproj/project.pbxproj`                                |
 
@@ -99,7 +99,7 @@ curl -fsSLO "https://git.hloth.dev/hloth/native-note/releases/download/v0.2.0/na
 | AGP, Kotlin, Compose and every other artifact Gradle fetches | the build files, each artifact's SHA-256 in `clients/android/gradle/verification-metadata.xml` |
 | SDK platform, build-tools, NDK and CMake                     | `install-android-sdk.sh`; the platform's `android.jar` by SHA-256 in `android-build.sh`        |
 | Argon2 and LibTomCrypt                                       | `clients/android/argon2`, `clients/android/libtomcrypt`                                        |
-| SQLCipher                                                    | `clients/macos/native-note-kit/sqlcipher`, `Scripts/sqlcipher-amalgamation.sh`                 |
+| SQLCipher                                                    | `clients/apple/native-note-kit/sqlcipher`, `Scripts/sqlcipher-amalgamation.sh`                 |
 | Version and version code                                     | `clients/android/app/build.gradle.kts`                                                         |
 | Release certificate                                          | `clients/android/release-certificate.sha256`                                                   |
 
