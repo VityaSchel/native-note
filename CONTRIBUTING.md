@@ -8,7 +8,9 @@ spec/              conformance vectors, their generator, BIP39 wordlists
 server/            Rust server workspace, docs in its root
 contrib/           the server's systemd unit
 clients/           shared client design, one directory per platform
+clients/apple/     NativeNoteKit, the Swift package macOS and iOS share
 clients/macos/     Xcode project, docs in its root
+clients/ios/       Xcode project, docs in its root
 clients/android/   Gradle project, docs in its root
 devtools/          development-only tools, never shipped
 ```
@@ -77,6 +79,18 @@ The package's sync tests build and run the server. Hosted coverage needs `ENABLE
 - Every feature gets unit tests and headless end-to-end tests, which run real Argon2 and the Secure Enclave on the generated `RealisticCorpus` library and relaunch through a fresh `AppModel`.
 - Tests never present windows, sheets or alerts; host views in `OffscreenWindow`.
 - Power loss and the [force-quit budget](clients/DESIGN.md#local-db): [devtools/macos-power-loss](devtools/macos-power-loss/README.md).
+
+### iOS client
+
+Xcode 26.2 or newer and an iOS 26 simulator. A device build needs a team: put `DEVELOPMENT_TEAM = <your team ID>` in the git-ignored `clients/ios/Local.xcconfig` and pass `-allowProvisioningUpdates` to `xcodebuild`.
+
+```sh
+cd clients/ios
+xcodebuild test -project native-note.xcodeproj -scheme native-note -destination 'platform=iOS Simulator,name=iPhone 17'
+(cd ../apple/native-note-kit && xcodebuild test -scheme NativeNoteKit -destination 'platform=iOS Simulator,name=iPhone 17')
+```
+
+The UI journey leaves the app for over a minute to cross the Auto-lock delay, and signs in with its own password: it erases nothing, so run it on a simulator whose Native Note library it made.
 
 ### Android client
 

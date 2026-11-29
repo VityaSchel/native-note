@@ -57,6 +57,7 @@ clients/android/.idea/*
 
 # Local signing
 clients/macos/Local.xcconfig
+clients/ios/Local.xcconfig
 
 # Android
 clients/android/.gradle/
