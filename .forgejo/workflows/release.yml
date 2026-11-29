@@ -256,6 +256,7 @@ jobs:
         run: |
           missing=()
           [ -x "$JAVA_HOME/bin/java" ] || missing+=(openjdk-17-jdk-headless)
+          command -v node >/dev/null 2>&1 || missing+=(nodejs)
           command -v cc >/dev/null 2>&1 || missing+=(gcc libc6-dev)
           command -v make >/dev/null 2>&1 || missing+=(make)
           command -v zip >/dev/null 2>&1 || missing+=(zip)
