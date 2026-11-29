@@ -82,7 +82,7 @@ dependencies = [
 
 [[package]]
 name = "native-note-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "ring",
 ]
@@ -99,7 +99,7 @@ dependencies = [
 
 [[package]]
 name = "native-note-testkit"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "native-note-core",
  "ring",

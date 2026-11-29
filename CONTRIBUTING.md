@@ -42,6 +42,7 @@ cargo test
 
 - Property tests live in modules named `props`, which the [coverage gate](server/DESIGN.md#server-core) skips.
 - Fuzzing is manual: run `frame`, `envelope` and `http` overnight with `cargo-fuzz` 0.13.2 on the nightly `server-coverage.sh` pins, and keep each minimized finding as a regression test in `tests/suite`.
+- Versions: one version for the server and both apps, checked by [release.yml](.forgejo/workflows/release.yml). A feature or a change of default behavior raises the minor version (0.y.0), fixes alone the patch (0.y.z)
 - Release binaries: `.forgejo/scripts/server-release.sh`, per [BUILD.md](BUILD.md#sync-server). A release starts by pushing a signed tag and dispatching [release.yml](.forgejo/workflows/release.yml) with it, which offers the binaries both cloud builds agree on as the `native-note-server-<tag>` artifact, and the unsigned APK and AAB as `native-note-android-<tag>`. `.forgejo/scripts/release-sign.sh <tag> <server artifact> <android artifact>`, with `ANDROID_KEYSTORE` and `ANDROID_UPLOAD_KEYSTORE` naming the release and Play upload keystores, then rebuilds them, the macOS app and the Android app on this Mac, refuses any that differ, signs the APK and the AAB, stages the seven files in `releases/<tag>/` and the AAB for Google Play in `releases/`, and writes `releases/<tag>-notes.md`, the clearsigned SHA-256 list to end the release notes with, for a release created by hand on the tag.
 
 ### Supply chain
