@@ -16,7 +16,9 @@ extension AppModel {
 		shakeTimer: @escaping SaveScheduler.Sleep = { try await Task.sleep(for: $0) },
 		transport: (any SyncTransport)? = nil,
 		makeTransport: (@Sendable (URL) -> any SyncTransport)? = nil,
-		syncDelay: Duration = .seconds(3600)
+		syncDelay: Duration = .seconds(3600),
+		autoLockTimer: @escaping SaveScheduler.Sleep = { try await Task.sleep(for: $0) },
+		now: @escaping @Sendable () -> ContinuousClock.Instant = { .now }
 	) -> AppModel {
 		AppModel(
 			directory: directory,
@@ -29,7 +31,9 @@ extension AppModel {
 			records: records ?? FileUnlockRecordStore(directory: directory),
 			shakeTimer: shakeTimer,
 			makeTransport: makeTransport ?? { transport ?? HTTPTransport(url: $0) },
-			syncDelay: syncDelay
+			syncDelay: syncDelay,
+			autoLockTimer: autoLockTimer,
+			now: now
 		)
 	}
 }

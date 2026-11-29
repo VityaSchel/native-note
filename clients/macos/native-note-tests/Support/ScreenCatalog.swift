@@ -97,9 +97,9 @@ enum ScreenGroup: String, CaseIterable, CustomTestStringConvertible {
 			joining.prepared(.success(.existingLibrary))
 			return [
 				Screen(SettingsView(model: .previewingFirstRun), width: 440, height: 300),
-				Screen(SettingsView(model: .previewing([])), width: 440, height: 300),
-				Screen(SecuritySettings.stubbed(touchIDEnabled: true), width: 440, height: 300),
-				Screen(SecuritySettings.stubbed(touchIDAvailable: false), width: 440, height: 300),
+				Screen(SettingsView(model: .previewing([])), width: 440, height: 360),
+				Screen(SecuritySettings.stubbed(touchIDEnabled: true), width: 440, height: 360),
+				Screen(SecuritySettings.stubbed(touchIDAvailable: false), width: 440, height: 360),
 				Screen(ChangePasswordView(change: { _, _ in nil }, done: {}), width: 360, height: 300),
 				Screen(TurnOnTouchIDView(turnOn: { _ in nil }, done: {}), width: 360, height: 160),
 				Screen(SecuritySettings.stubbed(status: status), width: 440, height: 520),
@@ -401,7 +401,7 @@ private enum DrivenScreens {
 	static var syncSection: [Screen] {
 		let failed = AppModel.SyncStatus(phase: .failed(unreachable), server: server, lastSynced: Date())
 		return [
-			Screen(SecuritySettings.stubbed(), width: 440, height: 400, expecting: AuditExpectations(mustHear: ["Set Up Sync…", "Keep your notes on your own Native Note server, end-to-end encrypted."])),
+			Screen(SecuritySettings.stubbed(), width: 440, height: 400, expecting: AuditExpectations(mustHear: ["Auto-lock", "After 1 minute", "Lock Native Note after a certain period of time.", "Set Up Sync…", "Keep your notes on your own Native Note server, end-to-end encrypted."])),
 			Screen(SecuritySettings.stubbed(status: AppModel.SyncStatus(phase: .syncing, server: server)), width: 440, height: 520, expecting: AuditExpectations(mustHear: ["Syncing…", OnboardingLabel.busyValue])),
 			Screen(SecuritySettings.stubbed(status: failed), width: 440, height: 520, expecting: AuditExpectations(mustHear: ["Sync failed", unreachable])),
 			Screen(SecuritySettings.stubbed(status: AppModel.SyncStatus(phase: .idle, server: server)), width: 440, height: 520, catchesSheets: true, expecting: AuditExpectations(mustHear: ["Turn Off Sync?", "This Mac keeps its notes and stops syncing them. The server keeps its copy."])) { offscreen in

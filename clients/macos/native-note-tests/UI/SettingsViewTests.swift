@@ -150,11 +150,28 @@ struct SettingsViewTests {
 				.sorted { $0.frame.maxY > $1.frame.maxY }
 				.map { $0.value.isEmpty ? $0.label : $0.value }
 			let touchID = touchIDAvailable ? ["Touch ID", "Unlock the app with your fingerprint."] : []
-			let expected = ["Unlock", "Password", "The app is encrypted with this password. It cannot be recovered."] + touchID + ["Sync"]
+			let autoLock = ["Auto-lock", "Lock Native Note after a certain period of time."]
+			let expected = ["Unlock", "Password", "The app is encrypted with this password. It cannot be recovered."] + touchID + autoLock + ["Sync"]
 
 			#expect(Array(lines.prefix(expected.count)) == expected, "\(touchIDAvailable)")
 			#expect(!lines.contains { $0.contains("turns Touch ID unlock off") })
 		}
+	}
+
+	@Test func autoLockIsAPopUpNamedAutoLockShowingTheLibrarysDelay() async throws {
+		let (model, _) = try await Workspace(alarm: alarm).unlocked()
+		let offscreen = OffscreenWindow(SettingsView(model: model), width: 440, height: 360)
+		defer { offscreen.close() }
+		func picker() -> AttributeElement? {
+			offscreen.attributeTree().first { $0.role == NSAccessibility.Role.popUpButton.rawValue }
+		}
+
+		#expect(AutoLock.allCases.map(\.title) == ["Immediately", "After 1 minute", "After 5 minutes"])
+		#expect(picker()?.name == "Auto-lock")
+		#expect(picker()?.value == "After 1 minute")
+		model.changeAutoLock(to: .afterFiveMinutes)
+		await offscreen.pump { picker()?.value == "After 5 minutes" }
+		#expect(picker()?.value == "After 5 minutes")
 	}
 
 	@Test func withoutTouchIDThereIsNoSwitch() {

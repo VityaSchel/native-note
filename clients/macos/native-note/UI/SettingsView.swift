@@ -17,6 +17,8 @@ struct SettingsView: View {
 					turnOnTouchID: model.enableBiometricUnlock(password:),
 					turnOffTouchID: model.disableBiometricUnlock,
 					changePassword: model.changePassword(from:to:),
+					autoLock: model.autoLock,
+					changeAutoLock: model.changeAutoLock(to:),
 					touchID: TouchIDControls(model),
 					sync: SyncControls(model)
 				)
@@ -51,6 +53,8 @@ struct SecuritySettings: View {
 	let turnOnTouchID: (String) async -> AppModel.Failure?
 	let turnOffTouchID: () -> AppModel.Failure?
 	let changePassword: (String, String) async -> AppModel.Failure?
+	var autoLock = AutoLock.standard
+	var changeAutoLock: (AutoLock) -> Void = { _ in }
 	var touchID = TouchIDControls()
 	var sync = SyncControls()
 
@@ -71,6 +75,12 @@ struct SecuritySettings: View {
 						Text("Touch ID")
 						Text("Unlock the app with your fingerprint.")
 					}
+				}
+				Picker(selection: Binding(get: { autoLock }, set: { changeAutoLock($0) })) {
+					ForEach(AutoLock.allCases, id: \.self) { Text($0.title).tag($0) }
+				} label: {
+					Text("Auto-lock")
+					Text("Lock Native Note after a certain period of time.")
 				}
 			}
 			SyncSection(controls: sync) { sheet = $0 }
@@ -212,4 +222,14 @@ struct SyncSection: View {
 #Preview("Settings, no Touch ID") {
 	SecuritySettings(touchIDAvailable: false, touchIDEnabled: false, turnOnTouchID: { _ in nil }, turnOffTouchID: { nil }, changePassword: { _, _ in nil })
 		.frame(width: 440)
+}
+
+extension AutoLock {
+	var title: String {
+		switch self {
+		case .immediately: "Immediately"
+		case .afterOneMinute: "After 1 minute"
+		case .afterFiveMinutes: "After 5 minutes"
+		}
+	}
 }

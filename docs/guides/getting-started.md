@@ -24,7 +24,7 @@ Only the recovery phrase with the server's key backup, a device holding the libr
 
 ## macOS
 
-- Closing the window keeps Native Note running and the library unlocked; press ⌘L to lock it
+- Closing the window keeps Native Note running; it locks after the Auto-lock delay in Settings once you switch to another app, or at once with ⌘L
 - Changing fingerprint set disables Touch ID unlock
 
 ## Privacy

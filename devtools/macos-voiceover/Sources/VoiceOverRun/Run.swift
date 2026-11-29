@@ -48,6 +48,7 @@ final class Run {
 		try lockAndUnlock()
 		try settings()
 		try export()
+		try autoLock()
 		try erase()
 	}
 
@@ -211,6 +212,72 @@ final class Run {
 			key(.escape)
 			log.listen(for: 1)
 		}
+	}
+
+	private func autoLock() throws {
+		try step("Auto-lock reads its name and delay, and Immediately can be chosen") {
+			key(.comma, .maskCommand)
+			log.listen(for: 2)
+			try reachControl("Auto-lock")
+			try expect(PhraseLog.normalized(try voiceOver.textUnderCursor()).contains(PhraseLog.normalized("After 1 minute")), "Auto-lock does not read its delay")
+			actionMark = log.mark
+			try voiceOver.performAction()
+			try hear("menu")
+			let opened = log.mark
+			for _ in 0..<3 where log.firstHeard("Immediately", since: opened) == nil {
+				key(.downArrow)
+				log.listen(for: 0.8)
+			}
+			try hear("Immediately", since: opened)
+			key(.returnKey)
+			log.listen(for: 1)
+			_ = try waitFor("Auto-lock set to Immediately", within: 5) { Element.all(in: try self.pid()).first { $0.role == "AXPopUpButton" && $0.value == "Immediately" } }
+			key(.w, .maskCommand)
+			log.listen(for: 1)
+		}
+		try step("The export and import panels do not count as leaving Native Note") {
+			for title in ["Export…", "Import…"] {
+				_ = try? waitFor("no sheet before \(title)", within: 5) { Element.all(in: try self.pid()).contains { $0.role == "AXSheet" } ? nil : Element.all(in: try self.pid()).first }
+				log.listen(for: 0.5)
+				guard let item = Element.menuItem(title, in: try pid()) else { throw RunError("no \(title) menu item") }
+				actionMark = log.mark
+				item.press()
+				if title == "Export…" {
+					try hear("Passphrase")
+					type("export phrase")
+					key(.tab)
+					type("export phrase")
+					key(.returnKey)
+				}
+				_ = try waitFor("the \(title) panel", within: 10) {
+					Element.all(in: try self.pid()).first { ($0.role == "AXButton" && $0.name == "Save") || ($0.role == "AXSheet" && $0.name == "open") }
+				}
+				log.listen(for: 2)
+				try expect(app.isFrontmost, "the \(title) panel took Native Note out of the front")
+				try expect(libraryIsOpen(), "the notes locked while the \(title) panel was open")
+				key(.escape)
+				log.listen(for: 1.5)
+				if Element.all(in: try pid()).contains(where: { $0.role == "AXSheet" }) {
+					key(.escape)
+					log.listen(for: 1)
+				}
+			}
+		}
+		try step("Switching to another app with Auto-lock set to Immediately locks the notes while away") {
+			guard let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first else { throw RunError("Finder is not running") }
+			finder.activate()
+			let deadline = Date.now.addingTimeInterval(5)
+			while app.isFrontmost, Date.now < deadline { Clock.pause(0.1) }
+			try expect(!app.isFrontmost, "Native Note stayed in front")
+			_ = try waitFor("the lock screen while away", within: 5) { Element.all(in: try self.pid()).first { ["AXTextField", "AXSecureTextField"].contains($0.role) && $0.name == "Password" } }
+			actionMark = log.mark
+			app.activate()
+			try hear("Password", "text", within: 15)
+		}
+	}
+
+	private func libraryIsOpen() throws -> Bool {
+		Element.all(in: try pid()).contains { $0.role == "AXWindow" && $0.name.contains("1 note") }
 	}
 
 	private func erase() throws {

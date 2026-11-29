@@ -20,6 +20,7 @@ Dependencies:
 - Argon2 and Secure Enclave calls run on one serial queue, `BlockingWork`, off the main actor and the concurrency pool; concurrent Secure Enclave calls deadlock
 - The `AppDelegate` owns `AppModel`, so `applicationShouldTerminate` can hold quit until pending saves land
 - Lock and quit clear what the editor's find bar put on the shared find pasteboard, unless something else was written since
+- Auto-lock (immediately, after 1 minute by default, or after 5 minutes) times from resigning active and stops on becoming active. The window stays visible behind other apps, so it locks when the delay ends; becoming active rechecks the time and locks before the next draw. Sleep, screen lock and a session switch still lock at once. The choice is `lock-delay` beside the database, in seconds as Android writes it, and is erased with the library; a missing file means 1 minute and an unreadable one immediately
 - A build without `keychain-access-groups` never looks up the Touch ID key, and deletes it without an `LAContext`: each lookup holds one of the roughly 145 `LAContext` slots macOS shares between all processes until its context deallocates
 - The test host runs with `.prohibited` activation, so tests never take focus or show in the Dock, and uses a private find pasteboard
 - Never set `PRAGMA temp_store`: `SQLITE_TEMP_STORE=2` makes memory the default, not a guarantee

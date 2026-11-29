@@ -15,6 +15,7 @@ public enum Keyboard {
 		case comma = 43
 		case a = 0
 		case v = 9
+		case downArrow = 125
 	}
 
 	public static var isTrusted: Bool {

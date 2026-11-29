@@ -100,6 +100,11 @@ import Observation
 	private var passwordChange: Task<Failure?, Never>?
 	private(set) var store: NoteStore?
 	private var awayEvents = 0
+	private let autoLockTimer: SaveScheduler.Sleep
+	private let now: @Sendable () -> ContinuousClock.Instant
+	private var leftAt: ContinuousClock.Instant?
+	private var leaving: Task<Void, Never>?
+	public private(set) var autoLock = AutoLock.standard
 	private var retiring: NoteStore?
 	private var failingSaves: [UUID: FailingSave] = [:]
 	private var searchFailing = false
@@ -128,9 +133,13 @@ import Observation
 		records: (any UnlockRecordStore)? = nil,
 		shakeTimer: @escaping SaveScheduler.Sleep = { try await Task.sleep(for: $0) },
 		makeTransport: @escaping @Sendable (URL) -> any SyncTransport = { HTTPTransport(url: $0) },
-		syncDelay: Duration = .seconds(30)
+		syncDelay: Duration = .seconds(30),
+		autoLockTimer: @escaping SaveScheduler.Sleep = { try await Task.sleep(for: $0) },
+		now: @escaping @Sendable () -> ContinuousClock.Instant = { .now }
 	) {
 		self.directory = directory
+		self.autoLockTimer = autoLockTimer
+		self.now = now
 		self.scheduler = scheduler
 		self.makeParameters = makeParameters
 		self.calibrate = calibrate
@@ -145,8 +154,21 @@ import Observation
 	}
 
 	public func start() {
+		autoLock = AutoLock.stored(in: directory)
 		phase = hasRecord ? .locked : .needsSetup
 		biometricUnlock.reset()
+	}
+
+	public func changeAutoLock(to choice: AutoLock) {
+		autoLock = choice
+		let directory = directory
+		Task {
+			do {
+				try await BlockingWork.run { try choice.store(in: directory) }
+			} catch {
+				report(error, as: "The Auto-lock setting could not be saved.")
+			}
+		}
 	}
 
 	private var hasRecord: Bool {
@@ -188,6 +210,7 @@ import Observation
 	}
 
 	public func lock() async {
+		stopLeaving()
 		let closing = store
 		let changingPassword = passwordChange
 		changingPassword?.cancel()
@@ -399,6 +422,7 @@ import Observation
 		do {
 			try records.delete()
 			try AppLock.eraseDatabase(in: directory)
+			try AutoLock.erase(in: directory)
 		} catch {
 			report(error, as: "The library could not be erased.")
 		}
@@ -475,6 +499,10 @@ import Observation
 	}
 
 	public func appBecameActive() {
+		if let left = leftAt {
+			stopLeaving()
+			if now() - left >= autoLock.delay { lockWhileAway() }
+		}
 		biometricUnlock.appBecameActive()
 		Task { await syncNow() }
 	}
@@ -482,6 +510,28 @@ import Observation
 	public func appResignedActive() {
 		Task { await syncNow() }
 		biometricUnlock.appResignedActive()
+		leave()
+	}
+
+	private func leave() {
+		guard autoLock != .immediately, phase == .unlocked else { return lockWhileAway() }
+		leftAt = now()
+		leaving?.cancel()
+		leaving = Task { [autoLockTimer, delay = autoLock.delay] in
+			do {
+				try await autoLockTimer(delay)
+			} catch {
+				return
+			}
+			guard !Task.isCancelled else { return }
+			lockWhileAway()
+		}
+	}
+
+	private func stopLeaving() {
+		leaving?.cancel()
+		leaving = nil
+		leftAt = nil
 	}
 
 	public func tryTouchIDAgain() {
@@ -604,7 +654,7 @@ import Observation
 	public func lockWhileAway() {
 		awayEvents += 1
 		guard phase == .unlocked else { return }
-		Task { await lock() }
+		Task.immediate { await lock() }
 	}
 
 	@discardableResult

@@ -27,7 +27,7 @@ Once per Mac:
 - the sync server, which the run starts on `127.0.0.1:18457` with a fresh data folder
 - the runner app `dev.hloth.devtools.native-note-voiceover-run`, signed with an Apple Development identity so the permissions above stay granted across rebuilds
 
-A run starts from a fresh library, erasing a previous one through Forgot Password?, then walks onboarding, sync setup with the recovery words, a note, Sync Now, lock and unlock, Settings, export and erasing again.
+A run starts from a fresh library, erasing a previous one through Forgot Password?, then walks onboarding, sync setup with the recovery words, a note, Sync Now, lock and unlock, Settings, export, Auto-lock set to Immediately and switching to Finder, and erasing again.
 
 ## Checks
 
