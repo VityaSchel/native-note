@@ -414,6 +414,7 @@ private fun WordField(
 			onValueChange = onChange,
 			modifier = modifier.focusRequester(focus).semantics {
 				hintText = label
+				// Keeps autofill services out; importantForAutofill on the Compose view does not
 				contentDataType = ContentDataType.None
 				if (isError) error(unknown)
 			},

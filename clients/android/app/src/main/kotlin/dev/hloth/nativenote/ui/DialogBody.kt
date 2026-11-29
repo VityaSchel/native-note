@@ -22,6 +22,7 @@ fun DialogBody(content: @Composable ColumnScope.() -> Unit) {
 	)
 }
 
+// One UI gives AlertDialog windows the full width, unlike stock Android
 @Composable
 fun maxDialogWidth(): Dp = LocalWindowInfo.current.containerDpSize.width - DIALOG_MARGIN * 2
 

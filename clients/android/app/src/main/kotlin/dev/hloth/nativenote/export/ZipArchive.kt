@@ -9,6 +9,7 @@ import java.util.zip.CRC32
 
 class ZipEntry(val name: String, val data: ByteArray, val modified: Long)
 
+// Not ZipOutputStream: it records MS-DOS as the creator, so unzip reads UTF-8 names in a DOS code page
 object ZipArchive {
 	sealed class Failure(message: String) : Exception(message) {
 		class NotAZip : Failure("not a zip")

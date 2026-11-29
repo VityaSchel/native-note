@@ -114,6 +114,7 @@ fun LibraryScreen(model: AppModel, onSettings: () -> Unit) {
 	LaunchedEffect(navigator) {
 		snapshotFlow { navigator.currentDestination?.pane == ListDetailPaneScaffoldRole.Detail }.drop(1).filter { !it }.collect { model.select(null) }
 	}
+	// The navigator moves its panes only when navigated, so a window change re-applies its value
 	LaunchedEffect(navigator.scaffoldValue) { navigator.seekBack(fraction = 0f) }
 	LaunchedEffect(showsDetail, twoPane) {
 		if (showsDetail && !twoPane) snackbar.currentSnackbarData?.takeIf { it.visuals.duration == SnackbarDuration.Indefinite }?.dismiss()
@@ -251,6 +252,7 @@ private fun SearchField(search: TextFieldState, focus: FocusRequester) {
 	val name = stringResource(R.string.search)
 	val keyboard = LocalSoftwareKeyboardController.current
 	TakeFocus(focus, takes = remember { search.text.isEmpty() })
+	// Not AppBarWithSearch: it keeps the keyboard from its own field, expecting a separate expanded search
 	TextField(
 		search,
 		Modifier.fillMaxWidth().focusRequester(focus).semantics { hintText = name },

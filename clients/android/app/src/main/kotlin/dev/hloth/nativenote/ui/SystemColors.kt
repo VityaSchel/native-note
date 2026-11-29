@@ -20,6 +20,7 @@ fun systemColorScheme(context: Context, dark: Boolean): ColorScheme {
 	if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return roles
 	val accent = context.getColor(if (dark) android.R.color.system_accent1_200 else android.R.color.system_accent1_600)
 	val contrast = context.getSystemService(UiModeManager::class.java).contrast
+	// One UI 9 leaves the color roles fixed while its palette follows the user
 	return if (contrast > 0 || followsPalette(roles.primary.toArgb(), accent)) roles else PaletteColors(context::getColor).scheme(dark)
 }
 

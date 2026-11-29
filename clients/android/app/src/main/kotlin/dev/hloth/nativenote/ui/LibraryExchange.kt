@@ -168,6 +168,7 @@ private fun ExportDialog(onDismiss: () -> Unit, onExport: (String?) -> Unit) {
 					}).heightIn(min = 48.dp),
 					verticalAlignment = Alignment.CenterVertically,
 				) {
+					// The press shows on the checkbox alone, as on CompoundButton: AlertDialog pads its content, so a row ripple would start at the label
 					Checkbox(checked = encrypt, onCheckedChange = null, Modifier.indication(press, ripple(bounded = false, radius = 20.dp)))
 					Text(stringResource(R.string.encrypt_with_passphrase), Modifier.padding(start = 16.dp))
 				}
