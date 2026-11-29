@@ -3,6 +3,9 @@ package dev.hloth.nativenote.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +14,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.PaneMotionDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,6 +120,7 @@ private fun Locked(model: AppModel) {
 
 private enum class Page { Notes, Settings, Licenses, SyncSetup }
 
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 private fun Library(model: AppModel, pickers: LibraryPickers) {
 	var page by rememberSaveable { mutableStateOf(Page.Notes) }
@@ -125,7 +131,10 @@ private fun Library(model: AppModel, pickers: LibraryPickers) {
 	LaunchedEffect(model.focusesEditor) { if (model.focusesEditor != null && page != Page.SyncSetup) page = Page.Notes }
 	BackHandler(enabled = page == Page.Settings) { page = Page.Notes }
 	BackHandler(enabled = page == Page.Licenses) { page = Page.Settings }
-	AnimatedContent(page) { shown ->
+	AnimatedContent(page, transitionSpec = {
+		val direction = if (targetState > initialState) 1 else -1
+		slideInHorizontally(PaneMotionDefaults.OffsetAnimationSpec) { it * direction } togetherWith slideOutHorizontally(PaneMotionDefaults.OffsetAnimationSpec) { -it * direction }
+	}) { shown ->
 		val leaving = transition.targetState != EnterExitState.Visible
 		Box(if (leaving) Modifier.clearAndSetSemantics {} else Modifier) {
 			screens.SaveableStateProvider(shown) {
