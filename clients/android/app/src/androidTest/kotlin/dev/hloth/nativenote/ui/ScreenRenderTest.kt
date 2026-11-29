@@ -99,6 +99,8 @@ class ScreenRenderTest {
 			compose.onNodeWithText(context.getString(R.string.next)).performClick()
 			save("onboarding-password-working-no-hardware")
 
+			show { UnlockScreen(wrongPassword = false, isWorking = false, onUnlock = {}, onErase = {}, biometrics = AppModel.BiometricOffer.Button) }
+			save("unlock-biometrics")
 			show { UnlockScreen(wrongPassword = true, isWorking = false, onUnlock = {}, onErase = {}, biometrics = AppModel.BiometricOffer.Button) }
 			save("unlock-wrong-password-biometrics")
 			var offers by mutableStateOf(false)
