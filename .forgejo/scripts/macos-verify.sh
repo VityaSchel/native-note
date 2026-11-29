@@ -32,6 +32,19 @@ car_content() {
 			print sha256_hex(substr $_, pos() - 4, 184 + $tlv + $data), "\n";
 		}' "$1" | sort
 }
+linkedit_vmsize() {
+	perl -0777 -ne '
+		my $macho = $_;
+		my ($magic, $ncmds) = unpack "V x12 V", $macho;
+		exit 1 unless $magic == 0xfeedfacf;
+		my $at = 32;
+		for my $command (1 .. $ncmds) {
+			my ($cmd, $size) = unpack "V V", substr $macho, $at, 8;
+			if ($cmd == 0x19 && unpack("Z16", substr $macho, $at + 8, 16) eq "__LINKEDIT") { print $at + 32; exit }
+			$at += $size;
+		}
+		exit 1' "$1"
+}
 listing() {
 	(cd "$1" && find . | LC_ALL=C sort | while IFS= read -r path; do
 		printf '%s %s %s\n' "$(stat -f %p "$path")" "$(test -f "$path" && shasum -a 256 < "$path")" "$path"
@@ -39,7 +52,7 @@ listing() {
 }
 
 verify() {
-	local name=$1 dir="$work/${1%.zip}" published rebuilt arch bundle offset size key assessment
+	local name=$1 dir="$work/${1%.zip}" published rebuilt arch bundle offset size vmsize key assessment
 	local rebuilt_zip="$root/out/$name"
 	if [ ! -f "$rebuilt_zip" ]; then
 		echo "✗ the build of $built has no $name, only $(cd "$root/out" && find . -name '*.zip' | sed 's#^\./##' | sort | paste -s -d ' ' -)" >&2
@@ -74,6 +87,8 @@ verify() {
 	codesign --remove-signature "$dir/unsigned"
 	xcrun codesign_allocate -i "$dir/unsigned" -a "$arch" "$size" -o "$dir/grafted"
 	dd if="$published/$exe" of="$dir/grafted" bs=1 skip="$offset" seek="$offset" count="$size" conv=notrunc 2>/dev/null
+	vmsize=$(linkedit_vmsize "$dir/grafted") || { echo "✗ $name has no 64-bit __LINKEDIT segment" >&2; return 1; }
+	dd if="$published/$exe" of="$dir/grafted" bs=1 skip="$vmsize" seek="$vmsize" count=8 conv=notrunc 2>/dev/null
 	cat "$dir/grafted" > "$rebuilt/$exe"
 	rm -rf "$rebuilt/Contents/_CodeSignature" "$rebuilt/Contents/CodeResources"
 	ditto "$published/Contents/_CodeSignature" "$rebuilt/Contents/_CodeSignature"
