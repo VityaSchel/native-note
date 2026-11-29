@@ -129,10 +129,10 @@ fun rememberLibraryPickers(model: AppModel): LibraryPickers {
 @Composable
 fun LibraryExchange(model: AppModel, pickers: LibraryPickers = rememberLibraryPickers(model)) {
 	SettingsSection(stringResource(R.string.settings_notes), listOf(
-		SettingsRow(stringResource(R.string.export_notes), stringResource(R.string.export_notes_explanation), onClick = pickers.export),
+		SettingsRow(stringResource(R.string.export_notes), onClick = pickers.export),
 		SettingsRow(
 			stringResource(R.string.import_notes),
-			stringResource(if (model.isImporting) R.string.busy else R.string.import_notes_explanation),
+			if (model.isImporting) stringResource(R.string.busy) else null,
 			enabled = !model.isImporting,
 			announces = model.isImporting,
 			onClick = pickers.import,
