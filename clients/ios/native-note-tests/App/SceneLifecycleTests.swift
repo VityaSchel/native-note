@@ -10,6 +10,7 @@ private final class Recorder: AwayAware {
 	func appBecameActive() { calls.append("active") }
 	func appResignedActive() { calls.append("away") }
 	func lockWhileAway() { calls.append("lock") }
+	func flushPendingSaves() async -> Bool { true }
 }
 
 @MainActor

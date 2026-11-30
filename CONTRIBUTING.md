@@ -90,7 +90,7 @@ xcodebuild test -project native-note.xcodeproj -scheme native-note -destination 
 (cd ../apple/native-note-kit && xcodebuild test -scheme NativeNoteKit -destination 'platform=iOS Simulator,name=iPhone 17')
 ```
 
-The UI journey leaves the app for over a minute to cross the Auto-lock delay, and signs in with its own password: it erases nothing, so run it on a simulator whose Native Note library it made.
+The UI journeys erase the simulator's Native Note library and start a new one, so keep nothing in it; they skip on a device. One leaves the app for over a minute to cross the Auto-lock delay.
 
 ### Android client
 
