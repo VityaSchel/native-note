@@ -25,35 +25,7 @@ struct ContentView: View {
 	}
 
 	private func delete(_ id: UUID) {
-		let kept = model.keepForUndo(id)
-		Task {
-			guard await model.delete(id), let kept, let undoManager, model.phase == .unlocked else { return }
-			undoManager.beginUndoGrouping()
-			offerUndo(of: UndoableDelete(kept))
-			undoManager.endUndoGrouping()
-		}
-	}
-
-	private func deleteAgain(_ id: UUID) {
-		let undo = model.keepForUndo(id).map(UndoableDelete.init)
-		undo.map(offerUndo)
-		Task {
-			guard await !model.delete(id), let undo else { return }
-			undoManager?.removeAllActions(withTarget: undo)
-		}
-	}
-
-	private func offerUndo(of deleted: UndoableDelete) {
-		undoManager?.registerUndo(withTarget: deleted) { [weak undoManager, model] _ in
-			MainActor.assumeIsolated {
-				guard let restored = model.restore(deleted.kept) else { return }
-				undoManager?.registerUndo(withTarget: model) { _ in
-					MainActor.assumeIsolated { deleteAgain(restored) }
-				}
-				undoManager?.setActionName("Delete Note")
-			}
-		}
-		undoManager?.setActionName("Delete Note")
+		DeleteUndo.delete(id, in: model, undoManager: undoManager)
 	}
 
 	var body: some View {
@@ -195,14 +167,6 @@ struct ContentView: View {
 				}
 			}
 		}
-	}
-}
-
-private final class UndoableDelete {
-	let kept: UUID
-
-	init(_ kept: UUID) {
-		self.kept = kept
 	}
 }
 

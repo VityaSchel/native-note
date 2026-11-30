@@ -12,45 +12,23 @@ struct NoteRow: View {
 	@Environment(\.colorSchemeContrast) private var contrast
 	@Environment(\.backgroundProminence) private var prominence
 
-	private var preview: String {
-		note.body
-			.split(maxSplits: 1, omittingEmptySubsequences: false, whereSeparator: \.isNewline)
-			.dropFirst()
-			.joined()
-			.trimmingCharacters(in: .whitespacesAndNewlines)
-			.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
-			.joined(separator: " ")
-	}
-
-	var displayTitle: String {
-		note.title.isEmpty ? "New Note" : note.title
-	}
-
-	var displayPreview: String {
-		preview.isEmpty ? "No additional text" : preview
-	}
-
-	var dateLabel: String {
-		NoteGrouping.dateLabel(for: note.updated, now: now, calendar: calendar)
-	}
-
-	var spokenDate: String {
-		NoteGrouping.spokenDateLabel(for: note.updated, now: now, calendar: calendar)
+	var summary: NoteSummary {
+		NoteSummary(note, now: now, calendar: calendar)
 	}
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 0) {
-			Text(displayTitle)
+			Text(summary.title)
 				.font(Self.titleFont)
 				.lineLimit(1)
 
 			HStack(spacing: 8) {
-				Text(dateLabel)
+				Text(summary.dateLabel)
 					.font(Self.detailFont)
 					.lineLimit(1)
 					.fixedSize()
-					.accessibilityLabel(spokenDate)
-				Text(displayPreview)
+					.accessibilityLabel(summary.spokenDate)
+				Text(summary.preview)
 					.font(Self.detailFont)
 					.foregroundStyle(contrast == .increased && prominence == .increased ? HierarchicalShapeStyle.primary : .secondary)
 					.lineLimit(1)

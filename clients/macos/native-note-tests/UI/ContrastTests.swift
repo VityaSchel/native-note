@@ -211,7 +211,7 @@ struct ContrastTests {
 			width: 300,
 			height: 460
 		)
-		let title = NoteRow(note: selected, now: Note.sampleNow).displayTitle
+		let title = NoteSummary(selected, now: Note.sampleNow).title
 
 		func emphasizedRow(in appearance: Appearance) throws -> ContrastReading {
 			try #require(audit.readings.first { $0.element.name.contains(title) && $0.appearance == appearance && $0.emphasized })
