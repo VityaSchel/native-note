@@ -54,11 +54,31 @@ nonisolated enum Keychain {
 	}()
 }
 
+extension Keychain {
+	nonisolated static func account(_ kind: String, for directory: URL) -> String {
+		#if os(macOS)
+			kind + ":" + directory.standardizedFileURL.path
+		#else
+			kind + ":" + pathInsideTheApp(directory, home: NSHomeDirectory())
+		#endif
+	}
+
+	nonisolated static func pathInsideTheApp(_ directory: URL, home: String) -> String {
+		let path = withoutPrivate(directory.standardizedFileURL.path)
+		let home = withoutPrivate(home)
+		return path == home || path.hasPrefix(home + "/") ? "~" + path.dropFirst(home.count) : path
+	}
+
+	private nonisolated static func withoutPrivate(_ path: String) -> String {
+		path.hasPrefix("/private/var/") ? String(path.dropFirst("/private".count)) : path
+	}
+}
+
 nonisolated struct KeychainUnlockKeyStore: UnlockKeyStore {
 	private let account: String
 
 	init(directory: URL) {
-		account = "localDbKey:" + directory.standardizedFileURL.path
+		account = Keychain.account("localDbKey", for: directory)
 	}
 
 	var availability: BiometricAvailability {

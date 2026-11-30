@@ -53,7 +53,7 @@ nonisolated struct KeychainUnlockRecordStore: UnlockRecordStore {
 	private let account: String
 
 	init(directory: URL) {
-		account = "unlockRecord:" + directory.standardizedFileURL.path
+		account = Keychain.account("unlockRecord", for: directory)
 	}
 
 	func read() throws -> UnlockRecord? {
