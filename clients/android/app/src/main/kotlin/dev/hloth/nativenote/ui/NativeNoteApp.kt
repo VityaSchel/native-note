@@ -128,7 +128,7 @@ private fun Library(model: AppModel, pickers: LibraryPickers) {
 	val prompt = rememberBiometricPrompt(stringResource(R.string.biometric_enable_prompt_title), stringResource(R.string.cancel))
 	val screens = rememberSaveableStateHolder()
 	LaunchedEffect(page) { Page.entries.filter { it > page }.forEach(screens::removeState) }
-	LaunchedEffect(model.focusesEditor) { if (model.focusesEditor != null && page != Page.SyncSetup) page = Page.Notes }
+	LaunchedEffect(model.focusesEditor, model.opensSearch) { if ((model.focusesEditor != null || model.opensSearch) && page != Page.SyncSetup) page = Page.Notes }
 	BackHandler(enabled = page == Page.Settings) { page = Page.Notes }
 	BackHandler(enabled = page == Page.Licenses) { page = Page.Settings }
 	AnimatedContent(page, transitionSpec = {

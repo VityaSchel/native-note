@@ -116,6 +116,7 @@ fun LibraryScreen(model: AppModel, onSettings: () -> Unit) {
 	}
 	// The navigator moves its panes only when navigated, so a window change re-applies its value
 	LaunchedEffect(navigator.scaffoldValue) { navigator.seekBack(fraction = 0f) }
+	LaunchedEffect(model.opensSearch) { if (model.opensSearch && !twoPane) model.select(null) }
 	LaunchedEffect(showsDetail, twoPane) {
 		if (showsDetail && !twoPane) snackbar.currentSnackbarData?.takeIf { it.visuals.duration == SnackbarDuration.Indefinite }?.dismiss()
 	}
@@ -198,6 +199,11 @@ private fun NoteList(
 	LaunchedEffect(search) { snapshotFlow { search.text.toString() }.collect(model::updateSearch) }
 	LaunchedEffect(model.searchText) { if (model.searchText.isEmpty()) search.clearText() }
 	LaunchedEffect(model.focusesEditor) { if (model.focusesEditor != null) searching = false }
+	LaunchedEffect(model.opensSearch) {
+		if (!model.opensSearch) return@LaunchedEffect
+		if (searching) searchFocus.requestFocus() else searching = true
+		model.searchOpened()
+	}
 	BackHandler(enabled = searching, onBack = stopSearching)
 
 	Scaffold(

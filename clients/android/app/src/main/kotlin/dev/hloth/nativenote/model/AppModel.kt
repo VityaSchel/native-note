@@ -95,6 +95,9 @@ class AppModel(
 		private set
 	var focusesEditor by mutableStateOf<UUID?>(null)
 		private set
+	var opensSearch by mutableStateOf(false)
+		private set
+	val acceptsCommands get() = phase == Phase.Unlocked && !isOnboarding
 	var searchText by mutableStateOf("")
 		private set
 	private var matches by mutableStateOf<List<UUID>?>(null)
@@ -463,6 +466,7 @@ class AppModel(
 		createdThisSession.clear()
 		keptForUndo.clear()
 		focusesEditor = null
+		opensSearch = false
 		isOnboarding = false
 		store = null
 		failure = null
@@ -565,6 +569,14 @@ class AppModel(
 
 	fun editorTookFocus() {
 		focusesEditor = null
+	}
+
+	fun requestSearch() {
+		opensSearch = true
+	}
+
+	fun searchOpened() {
+		opensSearch = false
 	}
 
 	fun select(id: UUID?) {

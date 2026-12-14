@@ -36,19 +36,19 @@ No Google Play services, Firebase, crash reporter, analytics, dependency-injecti
 
 ## Platform equivalents
 
-| clients/DESIGN.md                                | Android                                                                                                                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Lock on sleep, screen lock or session switch     | Screen off locks at once; leaving the app or switching user locks after the Auto-lock delay. The app's own export and import pickers do not count as leaving |
-| Sync when the app stops being active             | None: the lock cancels it, and edits push on the next unlock                                                                                                 |
-| Closing the window keeps the library unlocked    | Not applicable                                                                                                                                               |
-| Quit with an unsaved edit asks first             | Not applicable: stopping saves at once                                                                                                                       |
-| `fullfsync`, `F_FULLFSYNC`                       | `synchronous=FULL`, and `fsync` on the file and its directory                                                                                                |
-| Unlock record in the key store                   | A fixed-layout binary file in `noBackupFilesDir`                                                                                                             |
-| Biometric prompt in the app's window             | The system `BiometricPrompt`, strong biometrics only, no device credential                                                                                   |
-| Enrollment state hash                            | The biometric key's invalidation on enrollment changes                                                                                                       |
-| Copy the recovery words, concealed and transient | Not offered: leaving the app to paste them would lock and cancel setup                                                                                       |
-| Editor zoom                                      | The system font scale                                                                                                                                        |
-| Menus and keyboard shortcuts                     | A note row's menu with Delete, by touch and hold or right-click; no keyboard shortcuts                                                                       |
+| clients/DESIGN.md                                | Android                                                                                                                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lock on sleep, screen lock or session switch     | Screen off locks at once; leaving the app or switching user locks after the Auto-lock delay. The app's own export and import pickers do not count as leaving                                                  |
+| Sync when the app stops being active             | None: the lock cancels it, and edits push on the next unlock                                                                                                                                                  |
+| Closing the window keeps the library unlocked    | Not applicable                                                                                                                                                                                                |
+| Quit with an unsaved edit asks first             | Not applicable: stopping saves at once                                                                                                                                                                        |
+| `fullfsync`, `F_FULLFSYNC`                       | `synchronous=FULL`, and `fsync` on the file and its directory                                                                                                                                                 |
+| Unlock record in the key store                   | A fixed-layout binary file in `noBackupFilesDir`                                                                                                                                                              |
+| Biometric prompt in the app's window             | The system `BiometricPrompt`, strong biometrics only, no device credential                                                                                                                                    |
+| Enrollment state hash                            | The biometric key's invalidation on enrollment changes                                                                                                                                                        |
+| Copy the recovery words, concealed and transient | Not offered: leaving the app to paste them would lock and cancel setup                                                                                                                                        |
+| Editor zoom                                      | The system font scale                                                                                                                                                                                         |
+| Menus and keyboard shortcuts                     | A note row's menu with Delete, by touch and hold or right-click; Ctrl+N, Ctrl+F, Ctrl+R and Ctrl+L, listed in the system's keyboard shortcuts helper. Ctrl+F searches notes, since there is no find in a note |
 
 The database, its sidecars, the unlock record and the biometric blob live in `noBackupFilesDir`, and backup and device transfer exclude everything. The Recents thumbnail is hidden on Android 13 and later; Android 12 and 12L keep the last screen. Screenshots are allowed.
 
